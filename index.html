@@ -42,7 +42,7 @@ const D=[
 ["a",3,"Últimos adjetivos","odd|raro|od;strong|fuerte|strong;careful|cuidadoso|kérful;careless|descuidado|kérles;next|siguiente|nekst;empty|vacío|émpti;full|lleno|ful;important|importante|impórtant;rich|rico|rich;poor|pobre|pur","The glass is empty.=El vaso está vacío."]];
 const L=D.map(([t,n,nom,w,ex])=>({t,n,nom,ex:ex.split('='),w:w.split(';').map(x=>x.split('|'))}));
 const ALL=L.flatMap(l=>l.w);
-let S={ok:{},ev:[],pts:0};
+let S={ok:{},nose:{},ev:[],pts:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('if')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('if',JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
@@ -53,13 +53,14 @@ const btn=(t,f,c)=>el('button',t,c,f);
 function page(title){app.innerHTML='';scrollTo(0,0);if(title){btn('‹ Inicio',home);el('h1',title)}}
 function home(){page();el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
 btn('Aprender 100 palabras',()=>list('p'),'p');btn('Aprender 110 adjetivos',()=>list('a'),'p');
-btn('Lecciones de inglés',()=>list());btn('Practicar traducciones',practice);btn('Escuchar pronunciación',listen);
-btn('Repasar palabras aprendidas',review);btn('Mis evaluaciones',evals);btn('Mi progreso',progress)}
+btn('Escuchar pronunciación',listen);
+btn('😕 Las que no me sé',hard);btn('Repasar palabras aprendidas',review);btn('Mis evaluaciones',evals);btn('Mi progreso',progress)}
 function list(t){page(t=='p'?'100 palabras':t=='a'?'110 adjetivos':'Lecciones');
+const k=L.filter(l=>l.t==t).flatMap(l=>l.w),nm=t=='p'?'palabras':'adjetivos';el('h2','Practicar traducciones');btn('Español → inglés',()=>quiz(k,'es','Traducir '+nm),'p');btn('Inglés → español',()=>quiz(k,'en','Traducir '+nm),'p');el('h2','Lecciones');
 for(const n of[1,2,3]){el('h2','Nivel '+n+[': principiante',': básico',': avanzando'][n-1]);
 L.filter(l=>l.n==n&&(!t||l.t==t)).forEach(l=>btn(l.nom+' ('+l.w.filter(w=>S.ok[w[0]]).length+'/'+l.w.length+')',()=>learn(l,0)))}}
 function card([en,es,pr],go){el('div','','c').innerHTML=`<div class="w">${en}</div><div>${es}</div><div class="m">Se pronuncia: “${pr}”</div>`;btn('🔊 Escuchar / repetir',()=>say(en),'p');btn('🐢 Escuchar lento',()=>say(en,.5));speak([en],m=>{m.textContent='¡Muy bien!';setTimeout(()=>{if(m.isConnected)go()},1200)},()=>false,'en-US');const t=el('input','');t.placeholder='O dicta con el 🎤 del teclado';t.lang='en';t.oninput=()=>{if(!t.dataset.ok&&clean(t.value)==clean(en)){t.dataset.ok=1;setTimeout(()=>{if(t.isConnected)go()},1000)}}}
-function learn(l,i){page(l.nom);el('p',`Palabra ${i+1} de ${l.w.length}`,'m');card(l.w[i],()=>i<l.w.length-1?learn(l,i+1):quiz(l.w,'les',l.nom));
+function learn(l,i){page(l.nom);el('p',`Palabra ${i+1} de ${l.w.length}`,'m');const go=()=>i<l.w.length-1?learn(l,i+1):quiz(l.w,'les',l.nom);card(l.w[i],go);
 
 if(i<l.w.length-1)btn('Siguiente palabra',()=>learn(l,i+1),'p');else btn('Practicar esta lección',()=>quiz(l.w,'les',l.nom),'p');
 if(i)btn('Anterior',()=>learn(l,i-1))}
@@ -70,20 +71,26 @@ function quiz(words,dir,name,isEval){let q=mix(words);while(dir=='les'&&q.length
 page('Resultado');el('p',`${good} de ${q.length} correctas (${pc}%)`,'c w');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');return}
 const w=q[i],talk=dir=='les'&&i%3==2&&!noMic,es=talk||dir=='es'||((dir=='mix'||dir=='les')&&i%2==0),ans=es?w[0]:w[1];page(name);el('p',`Pregunta ${i+1} de ${q.length}. `+(talk?'Di o escribe esta palabra en inglés:':`Traduce al ${es?'inglés':'español'}:`),'m');el('div',talk?w[0]:es?w[1]:w[0],'c w');
 let done=false;const answer=v=>{if(done)return;done=true;const ok=ans.split(',').concat(ans).some(a=>norm(v)==norm(a))||ALL.some(x=>(es?x[1]==w[1]&&norm(x[0])==norm(v):x[0]==w[0]&&norm(x[1])==norm(v)));
-if(ok){good++;S.pts+=10;S.ok[w[0]]=1}else delete S.ok[w[0]];save();
+if(ok){good++;S.pts+=10;S.ok[w[0]]=1;delete S.nose[w[0]]}else{delete S.ok[w[0]];if(!talk)S.nose[w[0]]=1}save();
 const m=el('p',ok?'¡Correcto! +10 puntos':'La respuesta es: '+ans,'c');m.style.color=ok?'var(--ok)':'var(--no)';say(w[0]);m.scrollIntoView({block:'center'});setTimeout(()=>{if(m.isConnected){i++;next()}},ok?1200:2500)};
 if(isEval){mix([w,...mix(ALL.filter(x=>norm(x[1])!=norm(w[1]))).slice(0,3)]).forEach(o=>btn(es?o[0]:o[1],()=>answer(es?o[0]:o[1])))}
 else{const good1=talk?[w[0]]:es?ALL.filter(x=>x[1]==w[1]).map(x=>x[0]):ans.split(',').concat(ans);
 btn('🔊 Escuchar',()=>say(talk||!es?w[0]:w[1],.85,talk||!es?'en-US':'es-US'),'p');if(talk)speak(good1,()=>answer(ans),()=>done,es?'en-US':'es-CL');
 const inp=el('input','');inp.placeholder=talk?'Escribe o dicta con el teclado':'Escribe la traducción';inp.oninput=()=>{if(good1.some(g=>clean(g)==clean(inp.value)))answer(ans)};inp.autocapitalize='off';inp.lang=es?'en':'es';inp.onkeydown=e=>{if(e.key=='Enter')answer(inp.value)};btn('Comprobar',()=>answer(inp.value));
-btn('Omitir',()=>{if(done)return;i++;next()})}})()}
+btn(talk?'Omitir':'😕 No me la sé',()=>{if(!talk)return answer('');if(done)return;i++;next()})}})()}
 const clean=s=>norm(s).replace(/[^a-z ]/g,'');
 function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari, o escribe tu respuesta.';let b,m,busy=false;
 b=btn('🎤 Hablar',()=>{if(isDone()||busy)return;if(!R){m.textContent=off;return}const r=new R();r.lang=lang;r.maxAlternatives=5;
-r.onresult=e=>{if(!m.isConnected||isDone())return;const a=Array.from(e.results[0],x=>x.transcript);if(a.some(t=>target.some(g=>clean(t)==clean(g))))ok(m);else m.textContent=`Escuché “${a[0]}”. Inténtalo otra vez.`};
+r.onresult=e=>{if(!m.isConnected||isDone())return;const a=Array.from(e.results[0],x=>x.transcript);if(a.some(t=>target.some(g=>near(t,g))))ok(m);else m.textContent=`Escuché “${a[0]}”. Inténtalo otra vez.`};
 r.onerror=e=>{m.textContent=/not-allowed|service|audio-capture/.test(e.error)?off:'No te escuché. Inténtalo otra vez.'};
 r.onend=()=>{busy=false;b.textContent='🎤 Hablar'};
 try{speechSynthesis&&speechSynthesis.cancel();r.start();busy=true;b.textContent='Escuchando…';m.textContent=''}catch(e){m.textContent=off}},'p');m=el('p','','m')}
+const HOM=[['red','read'],['see','sea','c'],['two','too','to'],['son','sun'],['hear','here'],['right','write'],['for','four'],['know','no'],['there','their'],['i','eye'],['new','knew'],['which','witch']];
+function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!=b[j-1]));d=t}}return r[b.length]}
+function near(heard,goal){const t=clean(heard).trim(),g=clean(goal).trim();if(!t||!g)return false;
+return t==g||(' '+t+' ').includes(' '+g+' ')||HOM.some(x=>x.includes(t)&&x.includes(g))||(g.length>3&&dist(t,g)<=(g.length>7?2:1))}
+function hard(){page('No me las sé');const k=ALL.filter((w,i)=>S.nose[w[0]]&&ALL.findIndex(x=>x[0]==w[0])==i);if(!k.length){el('p','Aquí aparecerán las palabras que no sepas o falles al traducir.','c');return}
+btn('Practicarlas',()=>quiz(k,'mix','No me las sé'),'p');k.forEach(w=>{btn(`🔊 ${w[0]}: ${w[1]} (${w[2]})`,()=>say(w[0]));btn('✅ Ya me la sé',()=>{delete S.nose[w[0]];save();hard()})})}
 function practice(){page('Practicar');btn('Español → inglés',()=>quiz(ALL,'es','Español → inglés'),'p');btn('Inglés → español',()=>quiz(ALL,'en','Inglés → español'),'p')}
 function evals(){page('Mis evaluaciones');[['p','Evaluación de palabras'],['a','Evaluación de adjetivos']].forEach(([t,n])=>btn(n,()=>quiz(L.filter(l=>l.t==t).flatMap(l=>l.w),'mix',n,true),'p'));
 el('h2','Resultados anteriores');if(!S.ev.length)el('p','Haz tu primera evaluación para ver tu nota aquí.','m');S.ev.slice(-10).reverse().forEach(e=>el('p',`${e[0]}: ${e[1]}, ${e[2]}%`,'c'))}
