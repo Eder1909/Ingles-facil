@@ -102,6 +102,9 @@ button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);
 .pestanas{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pestanas button{margin:0;text-align:center;padding:10px}
 .art{background:var(--card);color:var(--ink);border:3px solid var(--q);box-shadow:0 5px 0 var(--q);border-radius:18px}.q1{--q:#94a3b8}.q2{--q:#3b82f6}.q3{--q:#a855f7}.q4{--q:#f59e0b}
 .art span{width:100%;height:84px;line-height:84px;margin:4px 0;border-radius:12px;background:color-mix(in srgb,var(--q) 18%,transparent);display:block}.art span svg{width:92%;height:100%}.art em{color:var(--q)}.art small{background:var(--q);color:#fff;font-weight:800}.art.puesto{background:color-mix(in srgb,#22c55e 18%,var(--card));border-color:#22c55e;box-shadow:0 5px 0 #22c55e}
+.esc,.probador{background:var(--mio,none) center/cover,var(--card)}.probador{color:var(--ink)}.esc{border-radius:18px}.esc .fdo,.probador .fdo{display:none}
+.logro{text-align:center;margin:0;opacity:.6}.logro span{display:block;font-size:2.8rem}.logro b,.logro small{display:block}.logro.ganado{opacity:1;border:3px solid #f59e0b;box-shadow:0 0 12px #f59e0b88}
+.insignias{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.insignias .insignia{width:100%;aspect-ratio:1;margin:0;padding:0;border-radius:50%;text-align:center;font-size:1.8rem;filter:grayscale(1);opacity:.35}.insignias .ganada{filter:none;opacity:1;border:3px solid #f59e0b;background:#fef3c7;box-shadow:0 0 10px #f59e0b99}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
 <script>
@@ -177,7 +180,7 @@ function say(t,r=.85,lang='en-US'){if(!window.speechSynthesis)return alertMsg();
 function alertMsg(){app.insertAdjacentHTML('afterbegin','<p class="c">Este navegador no permite audio. Abre la app en Chrome o Safari.</p>')}
 function el(tag,txt,cls,fn){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;app.append(e);return e}
 const btn=(t,f,c)=>el('button',t,c,f);
-function page(title){app.innerHTML='';app.className='';document.documentElement.dataset.theme=S.dark===undefined?'':S.dark?'dark':'light';const li=PARTS.find(l=>l.nom==title)||L.find(l=>l.nom==title);const group=li?L.filter(l=>l.t==li.t):[];const ix=li?Math.max(0,group.findIndex(l=>l.nom==(li.topic||li.nom))):-1;const ti=li?Math.floor(ix*3/Math.max(1,group.length)):-1;bg(li?IC(li.t)[ix%IC(li.t).length]+['🌳','☀️','❄️'][ti]:title&&title.includes('Año')?'🎆':'',['#22c55e40','#facc1540','#60a5fa40'][ti]);scrollTo(0,0);if(title){btn('‹ Inicio',home);el('h1',title)}}
+function page(title){app.innerHTML='';app.className='';ponerFondo();document.documentElement.dataset.theme=S.dark===undefined?'':S.dark?'dark':'light';const li=PARTS.find(l=>l.nom==title)||L.find(l=>l.nom==title);const group=li?L.filter(l=>l.t==li.t):[];const ix=li?Math.max(0,group.findIndex(l=>l.nom==(li.topic||li.nom))):-1;const ti=li?Math.floor(ix*3/Math.max(1,group.length)):-1;bg(li?IC(li.t)[ix%IC(li.t).length]+['🌳','☀️','❄️'][ti]:title&&title.includes('Año')?'🎆':'',['#22c55e40','#facc1540','#60a5fa40'][ti]);scrollTo(0,0);if(title){btn('‹ Inicio',home);el('h1',title)}}
 const EV={nom:'🎉 Año Nuevo',w:'new year|año nuevo|niú íar;party|fiesta|párti;fireworks|fuegos artificiales|fáiruerks;midnight|medianoche|mídnait;to celebrate|celebrar|tu sélebreit;wish|deseo|uísh;toast|brindis|tóust;hug|abrazo|jag;gift|regalo|guift;countdown|cuenta regresiva|cáuntdaun'.split(';').map(x=>x.split('|'))};ALL.push(...EV.w);
 const PR=[['lentes','🕶️ Lentes 2027',0],['rascador','🪵 Rascador',1],['collar','🔔 Collar',2],['casco','⚡ Casco de superhéroe',4],['mex','🇲🇽 Sombrero mexicano',7],['bufanda','🧣 Bufanda',11],['corona','👑 Corona',16]];
 const nLes=()=>PARTS.filter(l=>(S.done||{})[l.nom]||(S.done||{})[l.topic]).length;
@@ -199,7 +202,7 @@ if(S.color)s=s.replace('<g fill="#713f12"><ellipse cx="44"',`<g fill="${S.color}
 if(S.ojos)s=s.replace('<g class="aw" fill="#1f2937">',`<g class="aw" fill="${S.ojos}">`).replace('M110 80q10 9 20 0" stroke="#1f2937"',`M110 80q10 9 20 0" stroke="${S.ojos}"`);
 if(S.det)s=s.replace('<path d="M94 96h12l-6 8z" fill="#ec4899"/>',`<path d="M94 96h12l-6 8z" fill="${S.det}"/>`).replace('M130 110l32 6" stroke="#7c3a10"',`M130 110l32 6" stroke="${S.det}"`).replace('M114 34l-4 16" stroke="#c2610c"',`M114 34l-4 16" stroke="${S.det}"`);
 const p=S.puesto;if(p&&(p.lado=='dragon'||p.lado=='cohete')){p.fondo=p.lado;delete p.lado}
-return s.replace(/<svg[^>]*>/,m=>m+pieza(true)).replace(/<\/svg>$/,worn()+'</svg>')}
+return s.replace(/<svg[^>]*>/,m=>m+'<g class="fdo">'+pieza(true)+'</g>').replace(/<\/svg>$/,worn()+'</svg>')}
 function pet(){page(S.pet+', mi mascota');btn('Cambiar mascota',choose);el('div','','c').innerHTML=rocky();if(S.comidas>0){const f=COMIDA[S.animal]||COMIDA.gato;btn(`${f} Dar de comer (${S.comidas})`,()=>{S.comidas--;save();page(S.pet+' está feliz');el('div',f+' 😋 💖','c preg');el('div','','c vitrina').innerHTML=rocky();btn('Volver',pet,'p')},'p')}el('p',`Lecciones superadas: ${nLes()}. Acierta 7 de 10 para superar una lección.`,'m');PR.forEach(p=>el('p',(has(p)?'✅ ':'🔒 ')+p[1]+(has(p)?'':p[2]?`: supera ${p[2]} ${p[2]>1?'lecciones':'lección'}`:': supera el desafío de Año Nuevo'),'c'))}
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -308,6 +311,38 @@ el('div','','fiesta').innerHTML=`<div class="luces">🚀 🎁 🎉 🎁 🚀</di
 el('p',`Lecciones distintas superadas en el evento: ${n}`,'c preg2');
 MISIONES.forEach(([meta,t,pr,f])=>{const ya=S.lanzCobrado[meta],lista=n>=meta;const b=btn('',()=>{if(S.lanzCobrado[meta]||!lista)return;S.lanzCobrado[meta]=1;f();save();lanzamiento()},'mision'+(lista&&!ya?' lista':''));b.disabled=ya||!lista;b.innerHTML=`<strong>${ya?'✅':lista?'🎁':'🔒'} ${t}</strong><br><small>${pr}${lista&&!ya?' · ¡Toca para reclamar!':''}</small>`;if(meta){const br=el('progress','');br.max=meta;br.value=Math.min(n,meta)}});
 if(S.cofres>0)btn(`🎁 Abrir mis cofres (${S.cofres})`,cofre,'p')}
+function ponerFondo(caja){const a=pieza(true);(caja||document.documentElement).style.setProperty('--mio',a?`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" preserveAspectRatio="xMidYMid slice">'+a+'</svg>')}")`:'none')}
+const temaHecho=t=>{const d=S.done||{},p=PARTS.filter(x=>x.topic===t.nom);return !!d[t.nom]||(p.length>0&&p.every(x=>d[x.nom]))};
+const temas=(t,n)=>L.filter(l=>l.t===t).slice(0,n);
+const cuantas=()=>Object.keys(S.done||{}).length;
+const LOGROS=[['paso','👣','Primer paso','Supera tu primera lección',()=>cuantas()>=1],
+['diez','🔥','En marcha','Supera 10 lecciones',()=>cuantas()>=10],
+['treinta','🏅','Imparable','Supera 30 lecciones',()=>cuantas()>=30],
+['perfecto','💯','Perfecto','Consigue 3 estrellas en una lección',()=>Object.values(S.stars||{}).includes(3)],
+['esenciales','⭐','100 palabras esenciales','Completa la sección de las 100 palabras',()=>temas('p',10).every(temaHecho)],
+['general','📚','Vocabulario general','Completa las 200 palabras',()=>temas('p').every(temaHecho)],
+['adjetivos','🎨','Maestro de adjetivos','Completa los 110 adjetivos',()=>temas('a',11).every(temaHecho)],
+['2027','🎆','2027','Supera un desafío de Año Nuevo',()=>!!((S.done||{})[EV.nom]||(S.done||{})[EV2.nom])],
+['lanzamiento','🚀','Lanzamiento','Supera una lección durante el evento de lanzamiento',()=>(S.lanz||[]).length>=1],
+['nivel4','🔓','Explorador libre','Llega al nivel 4',()=>levelNow()>=4],
+['nivel10','👑','Leyenda','Llega al nivel 10',()=>levelNow()>=10],
+['coleccion','🛍️','Coleccionista','Junta 5 accesorios',()=>(S.comprados||[]).length>=5],
+['memoria','🧠','Buena memoria','Aprende 100 palabras distintas',()=>Object.keys(S.ok||{}).length>=100],
+['amigos','👥','En compañía','Crea tu usuario de Amigos',()=>!!S.usuario],
+['semana','📅','Semana de hierro','Difícil: supera una lección 7 días seguidos',()=>S.racha>=7,30],
+['mes','🗓️','Constancia total','Muy difícil: supera una lección 30 días seguidos',()=>S.racha>=30,100],
+['cien','💪','Centenario','Difícil: supera 100 lecciones',()=>cuantas()>=100,50],
+['estrellas','🌟','Lluvia de estrellas','Difícil: 3 estrellas en 50 lecciones',()=>Object.values(S.stars||{}).filter(x=>x==3).length>=50,50],
+['examen','📝','Nota perfecta','Difícil: 5 evaluaciones con 100%',()=>(S.ev||[]).filter(e=>e[2]==100).length>=5,30],
+['mente','🐘','Memoria de elefante','Difícil: aprende 300 palabras distintas',()=>Object.keys(S.ok||{}).length>=300,50],
+['maraton','🏃','Maratón de lanzamiento','Difícil: 10 lecciones durante el lanzamiento',()=>(S.lanz||[]).length>=10,50],
+['nivel25','💎','Diamante','Muy difícil: llega al nivel 25',()=>levelNow()>=25,50],
+['nivel50','🐉','Mítico','Extremo: llega al nivel 50',()=>levelNow()>=50,100],
+['libre','🗽','Dueño del modo libre','Extremo: completa todo el Modo libre',()=>FREE_PARTS.every(x=>(S.done||{})[x.nom]),100],
+['tesoro','💰','Gran tesoro','Muy difícil: junta 25 accesorios',()=>(S.comprados||[]).length>=25,50],
+['todo','🏆','Maestro total','Extremo: completa vocabulario, adjetivos y Modo libre',()=>temas('p').every(temaHecho)&&temas('a',11).every(temaHecho)&&FREE_PARTS.every(x=>(S.done||{})[x.nom]),200]];
+function revisarLogros(){S.logros=S.logros||{};let n=0;LOGROS.forEach(([id,,,,ok,premio])=>{if(!S.logros[id]&&ok()){S.logros[id]=1;S.treats=(S.treats||0)+(premio||10);n++}});if(n)save();return Object.keys(S.logros).length}
+function logros(){const n=revisarLogros();page('Logros');el('p',`${n} de ${LOGROS.length} conseguidos · los difíciles dan más premios`,'c preg2');const g=el('div','','vitrinas');LOGROS.forEach(([id,ico,t,d,,premio])=>{const ya=S.logros[id],c=document.createElement('div');c.className='c logro'+(ya?' ganado':'');c.innerHTML=`<span>${ya?ico:'🔒'}</span><b>${t}</b><small>${d}</small><small>🎁 ${premio||10} premios</small>`;g.append(c)})}
 function events(){page('Eventos');if(lanzActivo())btn('🚀 Evento de lanzamiento',lanzamiento,'lanz');if(new Date()>=new Date(2027,0,1))return el('p','🎉 ¡Feliz año nuevo! El evento terminó. Tus premios siguen guardados.','c preg2');contador();
 el('div','','fiesta').innerHTML='<div class="luces">🎆 🎇 🥂 🎇 🎆</div><h2>¡Feliz 2027!</h2><p>2 desafíos · 20 palabras · 3 premios</p>';
 [[EV,'🕶️ Premio: lentes 2027','ev1'],[EV2,'🥳 Premio: gorro de fiesta','ev2']].forEach(([e,pr,c])=>btn(((S.done||{})[e.nom]?'✅ ':'')+e.nom+' · '+pr,()=>learn(e,0),'evc '+c));el('p','Supera los dos y gana 🎆 fuegos artificiales para tu mascota.','c')}
@@ -381,7 +416,7 @@ CAT.forEach(x=>{if(DIB[x[0]])x[5]=TRAZO(DIB[x[0]])});
 const CAJA={cab:'40 -5 130 70',cara:'45 35 125 80',cuello:'55 118 90 72',lado:'138 82 64 136',traje:'45 122 110 92'};
 const dibujo=x=>x[5]?`<svg viewBox="${CAJA[x[4]]}">${x[5]}</svg>`:x[1];
 const calidad=c=>!c?['Exclusivo','q4']:c<=3?['Común','q1']:c<=6?['Raro','q2']:c<=9?['Épico','q3']:['Legendario','q4'];
-function probar(vis,x){const old=S.puesto;S.puesto={...old,[x[4]]:x[0]};vis.innerHTML=rocky();S.puesto=old}
+function probar(vis,x){const old=S.puesto;S.puesto={...old,[x[4]]:x[0]};vis.innerHTML=rocky();if(vis.parentNode)ponerFondo(vis.parentNode);S.puesto=old}
 function tarjeta(x,pie,cont,f){const [q,cls]=calidad(x[3]);const b=el('button','','art '+cls+(S.puesto[x[4]]==x[0]?' puesto':''),f);b.innerHTML=`<em>${q}</em><span>${dibujo(x)}</span><strong>${x[2]}</strong><small>${pie}</small>`;cont.append(b)}
 function shop(tipo){cobrar();tipo=TIPOS[tipo]?tipo:'cab';page('Tienda de '+(S.pet||'tu mascota'));const r=rewardName(),hoy=chile().dia;S.comprados=S.comprados||[];S.puesto=S.puesto||{};
 const esc=el('div','','probador'),vis=document.createElement('div'),info=document.createElement('p'),acc=document.createElement('button');vis.innerHTML=rocky();info.textContent='Toca un accesorio para probarlo';acc.className='p';acc.hidden=true;esc.append(vis,info,acc);const reg=document.createElement('button');reg.textContent='🎁 Regalar';reg.hidden=true;esc.append(reg);
@@ -409,7 +444,7 @@ fila('despensa',[nombrar(btn('🛍️',()=>shop()),'Tienda'),nombrar(btn('🚪',
 btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');
 if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');
 if(lanzActivo())btn('🚀 ¡Evento de lanzamiento! Premios por 7 días',lanzamiento,'lanz');el('h2','Aprender');btn('⭐ 100 palabras esenciales',()=>list('e'),'p');btn('📚 Vocabulario general',()=>list('p'),'p');btn('🎨 Adjetivos',()=>list('a'),'p');btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');
-if(esEder())btn('👑 Lanzar cofre raro para todos',lanzarCofre,'lanz');el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank)]);
+if(esEder())btn('👑 Lanzar cofre raro para todos',lanzarCofre,'lanz');el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank),btn(`🏅 Logros ${revisarLogros()}/${LOGROS.length}`,logros)]);
 ligaSync().catch(()=>{});sync().catch(()=>{});
 btn('🎉 Eventos',events,'ev');
 const m=el('div','','menu');m.hidden=true;
@@ -600,6 +635,10 @@ el('p','Premios: subir da 1 cofre y 15 o más para comprar. Quedar 1.º da 1 cof
 function perfil(){page('Mi perfil');cobrar();el('div','','avatar').innerHTML=rocky();el('div',S.usuario||KEY.slice(3),'c preg2');
 const liga_=el('p','','c');liga_.hidden=true;const xp=(S.xp||{})[semanaLiga()]||0,total=Object.values(S.xp||{}).reduce((a,b)=>a+b,0);
 [`🐾 Mascota: ${S.pet}`,`⭐ Nivel ${levelNow()} · ${S.pts||0} puntos`,`⚡ EXP esta semana: ${xp} · en total: ${total}`,`📚 Lecciones superadas: ${nLes()}`,`🔥 Racha: ${S.racha&&(S.last==day()||S.last==day(1))?S.racha:0} días`,`${rewardName().icon} Para comprar: ${S.treats||0}`,`🎁 Cofres: ${S.cofres||0}`].forEach(t=>el('p',t,'c'));
+const tengo=revisarLogros();el('h2',`🏅 Mis logros (${tengo}/${LOGROS.length})`);
+const vitrina=el('div','','insignias'),detalle=el('p','Toca un icono para ver qué logro es.','m');
+LOGROS.forEach(([id,ico,t,d])=>{const ya=S.logros[id],b=document.createElement('button');b.className='insignia'+(ya?' ganada':'');b.textContent=ico;b.setAttribute('aria-label',t+(ya?', conseguido':', pendiente'));b.onclick=()=>detalle.textContent=`${ya?'✅':'🔒'} ${t}: ${d}`;vitrina.append(b)});
+btn('Ver todos los logros',logros);
 btn('Cambiar mascota',choose);if(!S.token)btn('☁️ Crear usuario para guardar mi perfil',amigos,'p');
 else ligaSync().then(d=>{if(d&&liga_.isConnected){liga_.hidden=false;liga_.textContent='🌍 Liga: '+LIGAS[d.liga]}}).catch(()=>{})}
 function armario(){page('Armario de '+(S.pet||'tu mascota'));S.puesto=S.puesto||{};S.guardado=S.guardado||{};el('div','','probador').innerHTML=rocky();el('p','Toca para poner o quitar.','m');let hay=0;
@@ -727,7 +766,7 @@ for(const [id,ico,nom,val,arte] of [
 ['f_galaxia','🌌','Galaxia',12,R('#1e0b3a')+L('M-10 180Q60 40 210 30','#7c3aed',46)+L('M-10 180Q60 40 210 30','#f0abfc',12)+pts(S_,2.5,'#fff')+C(166,172,20,'#38bdf8')+L('M136 184q30-4 60-28','#fde047',4)+pts([[60,40],[14,66],[190,70],[20,200]],4,'#fef9c3')],
 ['f_aurora','✨','Aurora boreal',12,R('#020617')+L('M-10 90Q50 10 100 60T210 30','#22c55e',24)+L('M-10 120Q60 50 110 92T210 68','#22d3ee',16)+L('M-10 60Q70-10 130 30T210 6','#a855f7',12)+pts(S_,2,'#fff')+P('M0 190Q50 160 100 188T200 176V220H0Z','#e2e8f0')]
 ]){DIBUJO[id]=arte;CAT.push([id,ico,nom,val,'fondo',arte])}}
-document.head.insertAdjacentHTML('beforeend','<style>.esc,.probador{background:radial-gradient(circle at 86% 16%,#fde047 0 26px,#fef08a66 27px 40px,transparent 41px),radial-gradient(120% 55% at 10% 100%,#22c55e 0 60%,transparent 61%),radial-gradient(130% 48% at 95% 100%,#4ade80 0 60%,transparent 61%),linear-gradient(#60a5fa,#dbeafe 75%,#86efac)}</style>');
+
 // Ciudades, premios solo de evento y diseños de Año Nuevo 2027
 {const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,P=(d,f)=>`<path d="${d}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,cielo=f=>R(0,0,200,220,f,22),T=(x,y,t,f,n=14)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" font-weight="800" fill="${f}">${t}</text>`;
 for(const [id,ico,nom,val,arte] of [
