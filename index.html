@@ -88,6 +88,7 @@ button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);
 .nos,.dots{width:54px;height:54px}.nos{right:76px;font-size:1.6rem}.dots{right:14px}
 .mic{font-size:1.4rem;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mic.oyendo{transform:scale(1.04)}.mic.oyendo{background:#dc2626;border-color:#dc2626;color:#fff}
 .linea{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center;justify-content:center;border-bottom:4px dashed var(--blue);padding:10px;margin-bottom:16px;background:var(--card);border-radius:16px}.linea button,.fichas button{width:auto;margin:0;font-size:1.2rem;box-shadow:0 4px 0 #0003}.linea.bien{border:4px solid var(--ok)}.linea.mal{border:4px solid var(--no)}.fichas{justify-content:center;margin-bottom:10px}
+.saldo,.yo{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));height:56px;margin:0;text-align:center}.saldo{right:78px;width:auto;padding:0 14px;border-radius:28px;font-size:1.2rem}.yo{left:14px;width:56px;padding:0;border-radius:50%;font-size:1.7rem}.avatar{width:170px;height:170px;margin:0 auto 10px;border-radius:50%;border:5px solid var(--blue);background:var(--card);overflow:hidden;display:grid;place-items:center}.avatar svg{width:140px;height:auto}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
 <script>
@@ -154,7 +155,7 @@ const FREE_PARTS=FREE_TOPICS.flatMap((topic,i)=>Array.from({length:6},(_,j)=>({
 PARTS.push(...FREE_PARTS);
 const ALL=L.flatMap(l=>l.w);
 let KEY='if',S={ok:{},nose:{},ev:[],pts:0};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(S.token){S.sucio=1;programar()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
 const LAT=['es-MX','es-US','es-419','es-CL','es-AR','es-CO','es-PE','es-VE'];
 function vozLatina(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],lg=v=>v.lang.replace('_','-');for(const l of LAT){const v=vs.find(v=>lg(v)==l);if(v)return v}return vs.find(v=>/^es/i.test(v.lang)&&!/^es-ES/i.test(lg(v)))}
@@ -190,12 +191,12 @@ const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let users=rd('if_users',{});
 const hash=s=>[...s].reduce((a,c)=>(a*33+c.charCodeAt(0))>>>0,5381);
-function enter(u){KEY='if:'+u;S=Object.assign({ok:{},nose:{},ev:[],pts:0},rd(KEY,{}));if(S.lessonFormat!==2){S.done={};S.stars={};S.lessonFormat=2;save()}wr('if_ses',u);if(!S.regalo){cobrar();S.cofres++;S.regalo=1;save()}S.animal?(S.intro?home():guide()):choose()}
+function enter(u){KEY='if:'+u;S=Object.assign({ok:{},nose:{},ev:[],pts:0},rd(KEY,{}));if(S.lessonFormat!==2){S.done={};S.stars={};S.lessonFormat=2;save()}wr('if_ses',u);if(!S.regalo){cobrar();S.cofres++;S.regalo=1;save()}S.animal?(S.intro?home():guide()):choose();nube()}
 function login(){page();el('h1','INGLÉS FÁCIL');el('p','Entra o crea tu perfil en este teléfono','m');
 const n=el('input','');n.placeholder='Tu nombre';const c=el('input','');c.type='password';c.placeholder='Tu clave';const msg=el('p','','c');msg.textContent='No uses una clave importante.';
 const data=()=>{const u=n.value.trim().toLowerCase();if(!u||c.value.length<4){msg.textContent='Escribe tu nombre y una clave de 4 o más caracteres.';return}return u};
 btn('Entrar',()=>{const u=data();if(!u)return;if(users[u]!==hash(c.value)){msg.textContent='Nombre o clave incorrectos.';return}enter(u);S.clave=c.value;save()},'p');
-btn('Crear perfil nuevo',()=>{const u=data();if(!u)return;if(Object.hasOwn(users,u)){msg.textContent='Ese nombre ya existe.';return}if(!Object.keys(users).length){const old=rd('if',null);if(old)wr('if:'+u,old)}users[u]=hash(c.value);wr('if_users',users);enter(u);S.clave=c.value;save()})}
+btn('☁️ Entrar desde otro teléfono',deOtro);btn('Crear perfil nuevo',()=>{const u=data();if(!u)return;if(Object.hasOwn(users,u)){msg.textContent='Ese nombre ya existe.';return}if(!Object.keys(users).length){const old=rd('if',null);if(old)wr('if:'+u,old)}users[u]=hash(c.value);wr('if_users',users);enter(u);S.clave=c.value;save()})}
 function choose(){page();el('h1','Elige tu mascota');const n=el('input','');n.placeholder='Escribe el nombre de tu mascota';n.maxLength=15;n.value=S.pet||'';
 [['gato','Rocky'],['perro','Toby'],['conejo','Luna']].forEach(([a,def])=>{const b=btn('',()=>{const nom=n.value.replace(/[<>&"]/g,'').trim();if(!nom){n.placeholder='Primero escribe un nombre';n.focus();scrollTo(0,0);return}S.animal=a;S.pet=nom;save();S.intro?home():guide()});const old=S.animal;S.animal=a;b.innerHTML=rocky()+'<div>Elegir '+a+'</div>';b.style.textAlign='center';S.animal=old})}
 function start(){const u=rd('if_ses',null);u&&Object.hasOwn(users,u)?enter(u):login()}
@@ -318,9 +319,9 @@ const fila=(x,cont)=>{const [id,ico,n,costo,slot]=x,mio=S.comprados.includes(id)
 el('h2','Accesorios de hoy');const g=el('div','','free-grid');[0,1,2,3].forEach(k=>fila(CAT[(hoy*4+k)%CAT.length],g));
 el('h2','Mi armario');if(!S.comprados.length)el('p','Todavía no tienes accesorios.','m');else{const m=el('div','','free-grid');CAT.concat(LEG).filter(x=>S.comprados.includes(x[0])).forEach(x=>fila(x,m))}}
 function home(){page();app.className='h';
-btn('⚙️',ajustes,'aj').setAttribute('aria-label','Ajustes');const r=el('button','','mas',pet);r.innerHTML=rocky()+'<div>'+(isChamp()?'🏆 ':'')+S.pet+'</div>';
+btn('⚙️',ajustes,'aj').setAttribute('aria-label','Ajustes');cobrar();btn(rewardName().icon+' '+(S.treats||0),shop,'saldo').setAttribute('aria-label','Para comprar: '+(S.treats||0));btn('👤',perfil,'yo').setAttribute('aria-label','Mi perfil');const r=el('button','','mas',pet);r.innerHTML=rocky()+'<div>'+(isChamp()?'🏆 ':'')+S.pet+'</div>';
 el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
-btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');cobrar();if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');btn('🎁 Mis cofres ('+S.cofres+')',cofre);btn('👥 Amigos',amigos);btn('🏆 Competencia semanal',rank);sync().catch(()=>{});btn('🛍️ Tienda de '+S.pet,shop);btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');btn('🧩 Armar frases',frases);btn(`Aprender ${L.filter(l=>l.t=='p').reduce((n,l)=>n+l.w.length,0)} palabras`,()=>list('p'),'p');btn(`Aprender ${L.filter(l=>l.t=='a').reduce((n,l)=>n+l.w.length,0)} adjetivos`,()=>list('a'),'p');
+btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');cobrar();if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');btn('🎁 Mis cofres ('+S.cofres+')',cofre);btn('🌍 Liga mundial',liga);btn('👥 Amigos',amigos);ligaSync().catch(()=>{});btn('🏆 Competencia semanal',rank);sync().catch(()=>{});btn('🛍️ Tienda de '+S.pet,shop);btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');btn('🧩 Armar frases',frases);btn(`Aprender ${L.filter(l=>l.t=='p').reduce((n,l)=>n+l.w.length,0)} palabras`,()=>list('p'),'p');btn(`Aprender ${L.filter(l=>l.t=='a').reduce((n,l)=>n+l.w.length,0)} adjetivos`,()=>list('a'),'p');
 btn('🎉 Eventos',events,'ev');
 const m=el('div','','menu');m.hidden=true;
 [['📝 Mis evaluaciones',evals],['📈 Mi progreso',progress],['❓ Cómo funciona',guide],['🚪 Cerrar sesión',()=>{wr('if_ses',null);KEY='if';S={ok:{},nose:{},ev:[],pts:0};login()}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;m.append(b)});
@@ -384,7 +385,7 @@ if(talk)f.append(btn('🤐 No puedo hablar (10 min)',()=>{if(done)return;pausar(
 if(!libre('voz')||!libre('oido'))btn('🔔 Volver a activar '+[!libre('voz')&&'hablar',!libre('oido')&&'escuchar'].filter(Boolean).join(' y '),()=>{if(done)return;S.pausa={};save();next()},'ayuda');
 })();
 function fin(){const pc=Math.round(good/q.length*100),n=good>9?3:good>8?2:1;if(isEval){S.ev.push([new Date().toLocaleDateString('es-CL'),name,pc]);save()}
-let win='';if(dir=='les'&&good>=7){const before=PR.filter(has);S.done=S.done||{};if(li&&!S.done[name])S.treats=(S.treats||0)+1;S.done[name]=1;S.stars=S.stars||{};S.stars[name]=Math.max(S.stars[name]||0,n);mark(name);sync().catch(()=>{});
+let win='';if(dir=='les'&&good>=7){const before=PR.filter(has);S.done=S.done||{};if(li&&!S.done[name])S.treats=(S.treats||0)+1;S.done[name]=1;S.stars=S.stars||{};S.stars[name]=Math.max(S.stars[name]||0,n);mark(name);sumarXP(good*10);sync().catch(()=>{});
 if(li&&li.topic&&PARTS.filter(x=>x.topic===li.topic).every(x=>(S.done||{})[x.nom])&&!((S.rewarded||{})[li.topic])){S.rewarded=S.rewarded||{};S.rewarded[li.topic]=1;if(S.cofres!==undefined)S.cofres++;S.treats=(S.treats||0)+1;win='¡Ganaste '+rewardName().icon+' '+rewardName().name+'!'}
 save();win=PR.filter(p=>has(p)&&!before.includes(p)).map(p=>p[1]).join(', ')}
 page('Resultado');el('div',dir=='les'&&good>=7?'⭐'.repeat(n):'💪','c preg');el('p',`${good} de ${q.length} correctas`,'c preg2');
@@ -459,7 +460,7 @@ function amigos(){page('Amigos');const msg=el('p','','c');msg.hidden=true;const 
 const campo=(ph,type)=>{const i=el('input','');i.placeholder=ph;i.autocapitalize='off';if(type)i.type=type;return i};
 if(!S.token){el('p','Crea tu usuario de amigos. El nombre es único: usa un apodo, no tu nombre completo.','m');
 const n=campo('Nombre de usuario'),c=campo('Clave (4 o más)','password');
-const ir=async crear=>{try{const u=n.value.trim().toLowerCase();S.token=await rpc('if_entrar',{p_nombre:u,p_clave:c.value,p_crear:crear});S.usuario=u;save();amigos()}catch(e){decir(e.message)}};
+const ir=async crear=>{try{const u=n.value.trim().toLowerCase();S.token=await rpc('if_entrar',{p_nombre:u,p_clave:c.value,p_crear:crear});S.usuario=u;S.ver=0;save();await nube();amigos()}catch(e){decir(e.message)}};
 btn('Crear usuario',()=>ir(true),'p');btn('Ya tengo usuario',()=>ir(false));return}
 el('p','Tu usuario: '+S.usuario,'c preg2');const n=campo('Usuario de tu amigo');
 btn('📨 Enviar solicitud',async()=>{try{await rpc('if_pedir',{p_token:S.token,p_amigo:n.value.trim().toLowerCase()});n.value='';decir('Solicitud enviada ✅')}catch(e){decir(e.message)}},'p');
@@ -469,5 +470,41 @@ d.solicitudes.forEach(u=>{el('p',u+' quiere ser tu amigo','c');for(const [t,si] 
 tabla(d)}).catch(e=>{if(caja.isConnected)caja.textContent=e.message})}
 function tabla(d){el('h2','Esta semana');d.ranking.forEach(([u,n],i)=>el('p',`${i+1}. ${u}${u==S.usuario?' (tú)':''}: ${n} ${n==1?'lección':'lecciones'}`,'c'));
 el('p','Quien termine la semana con más lecciones gana 1 cofre y 20 premios para comprar.','m')}
+// Perfil guardado en internet
+let cambios=0,espera,subiendo=false;
+function programar(){cambios++;clearTimeout(espera);espera=setTimeout(nube,2000)}
+function adoptar(d,ver){const {token,usuario,clave}=S;S=Object.assign({ok:{},nose:{},ev:[],pts:0},d,{token,usuario,clave,ver,sucio:0});wr(KEY,S)}
+async function nube(){if(!S.token||subiendo)return;subiendo=true;const k=KEY,n=cambios;
+try{if(S.sucio||!S.ver){const {token,usuario,clave,ver,sucio,...datos}=S;const r=await rpc('if_guardar',{p_token:token,p_datos:datos,p_ver:ver||0});if(k!==KEY)return;
+if(r.ok){S.ver=r.ver;if(n===cambios)S.sucio=0;else programar();wr(KEY,S)}else if(r.datos){adoptar(r.datos,r.ver);S.animal?home():choose()}else{S.ver=r.ver;wr(KEY,S);programar()}}
+else{const r=await rpc('if_cargar',{p_token:S.token});if(k===KEY&&n===cambios&&r.datos&&r.ver>S.ver){adoptar(r.datos,r.ver);home()}}}
+catch(e){}finally{subiendo=false}}
+document.addEventListener('visibilitychange',()=>nube());addEventListener('online',()=>nube());
+function deOtro(){page('Entrar desde otro teléfono');el('p','Usa el usuario y la clave que creaste en Amigos.','m');
+const n=el('input','');n.placeholder='Nombre de usuario';n.autocapitalize='off';const c=el('input','');c.type='password';c.placeholder='Clave';const msg=el('p','Necesitas internet.','c');
+btn('Recuperar mi perfil',async()=>{try{const u=n.value.trim().toLowerCase();msg.textContent='Buscando…';const token=await rpc('if_entrar',{p_nombre:u,p_clave:c.value,p_crear:false});const r=await rpc('if_cargar',{p_token:token});
+if(!msg.isConnected)return;const k=!Object.hasOwn(users,u)||rd('if:'+u,{}).usuario===u?u:u+' ☁';
+users[k]=hash(c.value);wr('if_users',users);KEY='if:'+k;S={token,usuario:u,clave:c.value};adoptar(r.datos||{},r.ver);wr('if_ses',k);enter(k)}catch(e){msg.textContent=e.message}},'p');btn('Volver',login)}
+// Ligas mundiales semanales
+const LIGAS=['🪵 Madera','🥈 Plata','💎 Diamante','💚 Esmeralda','🖤 Obsidiana'];
+const semanaLiga=()=>{const d=new Date(new Date().toLocaleDateString('sv',{timeZone:'America/Santiago'})+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toLocaleDateString('sv')};
+function sumarXP(n){S.xp=S.xp||{};const k=semanaLiga();S.xp[k]=(S.xp[k]||0)+n;save();ligaSync().catch(()=>{})}
+async function ligaSync(){if(!S.token)return null;const k=KEY,d=await rpc('if_liga',{p_token:S.token,p_xp:S.xp||{}});if(k!==KEY)return null;
+if(d.resultado&&d.ganado>0){const primero=d.puesto==1,sube=d.resultado=='sube';let cofres=0,premios=0;
+if(sube){cofres=1;premios=15+d.antes*5}else if(d.resultado=='queda')premios=5;if(primero){cofres=1;premios=30+d.antes*5}
+cobrar();S.cofres+=cofres;S.treats=(S.treats||0)+premios;save();
+alert(`Semana terminada: puesto ${d.puesto}. ${sube&&d.antes<4?'⬆️ ¡Subes a '+LIGAS[d.liga]+'!':d.resultado=='baja'?'⬇️ Bajas a '+LIGAS[d.liga]+'.':'Te quedas en '+LIGAS[d.liga]+'.'}${premios?` Ganas ${premios} ${rewardName().icon}${cofres?' y 1 cofre':''}.`:''}`)}
+return d}
+function liga(){page('Liga mundial');if(!S.token){el('p','Para competir necesitas un usuario. Créalo en Amigos.','c');btn('👥 Crear usuario',amigos,'p');return}
+const c=el('p','Cargando…','m');ligaSync().then(d=>{if(!d||!c.isConnected)return;c.remove();
+el('div',LIGAS[d.liga],'c preg');el('p',`Tienes ${d.xp} EXP · puesto ${d.mi_puesto} de ${d.total}`,'c preg2');
+d.ranking.forEach(([u,x],i)=>el('p',`${i+1}. ${u}${u==S.usuario?' (tú)':''}: ${x} EXP`,'c'));
+el('p','Cada lección superada da EXP. El domingo termina la semana (hora de Chile): el 30 % de arriba sube y el 20 % de abajo baja.','m');
+el('p','Premios: subir da 1 cofre y 15 o más para comprar. Quedar 1.º da 1 cofre y 30 o más. Mantenerte da 5.','m')}).catch(e=>{if(c.isConnected)c.textContent=e.message})}
+function perfil(){page('Mi perfil');cobrar();el('div','','avatar').innerHTML=rocky();el('div',S.usuario||KEY.slice(3),'c preg2');
+const liga_=el('p','','c');liga_.hidden=true;const xp=(S.xp||{})[semanaLiga()]||0,total=Object.values(S.xp||{}).reduce((a,b)=>a+b,0);
+[`🐾 Mascota: ${S.pet}`,`⭐ Nivel ${levelNow()} · ${S.pts||0} puntos`,`⚡ EXP esta semana: ${xp} · en total: ${total}`,`📚 Lecciones superadas: ${nLes()}`,`🔥 Racha: ${S.racha&&(S.last==day()||S.last==day(1))?S.racha:0} días`,`${rewardName().icon} Para comprar: ${S.treats||0}`,`🎁 Cofres: ${S.cofres||0}`].forEach(t=>el('p',t,'c'));
+btn('Cambiar mascota',choose);if(!S.token)btn('☁️ Crear usuario para guardar mi perfil',amigos,'p');
+else ligaSync().then(d=>{if(d&&liga_.isConnected){liga_.hidden=false;liga_.textContent='🌍 Liga: '+LIGAS[d.liga]}}).catch(()=>{})}
 start();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
