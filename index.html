@@ -14,12 +14,13 @@ button,input{font:inherit;border-radius:14px;border:2px solid var(--blue);paddin
 button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);text-align:center}
 .c{background:var(--card);border-radius:18px;padding:16px;margin:10px 0}
 .w{font-size:2rem;font-weight:800}.m{color:var(--mut)}
+.zz,.dorm .aw{display:none}.dorm .zz{display:inline}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
 <script>
 // Para añadir lecciones: copia una línea ["tipo",nivel,"Nombre","en|es|pronunciación;...","Oración=Traducción"]
 const D=[
-["p",1,"Saludos y tiempo","now|ahora|náu;friend|amigo|frend;sometime|alguna vez|sámtaim;still|todavía|stil;goodbye|adiós|gudbái;out|afuera|áut;to the|al, a la|tu de;I love|me encanta, amo|ái lov;before|antes|bifór;here|aquí|jíar","I love my friend.=Amo a mi amigo."],
+["p",1,"Saludos y tiempo","now|ahora|náu;friend|amigo|frend;sometime|alguna vez|sámtaim;still|todavía, aún|stil;goodbye|adiós|gudbái;out|afuera|áut;to the|al, a la|tu de;I love|me encanta, amo|ái lov;before|antes|bifór;here|aquí|jíar","I love my friend.=Amo a mi amigo."],
 ["p",1,"Así y cuánto","there|allí|der;like this|así (como esto)|láik dis;like that|así (como eso)|láik dat;well|bien|uél;almost|casi|ólmoust;like|como|láik;I like|me gusta|ái láik;how|cómo|jáu;much|mucho|mach;many|muchos|méni","I like it very much.=Me gusta mucho."],
 ["p",1,"Conectores","very|muy|véri;I need|necesito|ái nid;our|nuestro|áuar;again|otra vez|eguén;other|otro|áder;for|para, por|for;in order to|para, con el fin de|in órder tu;but|pero|bat;I think|yo pienso, creo|ái zink;I guess|supongo|ái gues","I need help again.=Necesito ayuda otra vez."],
 ["p",2,"Preposiciones","please|por favor|plis;with|con|uíd;thing|cosa|zing;which|cuál|uích;when|cuándo|uén;small|pequeño|smol;little|poco|lítol;from|de, desde|from;of|de|ov;under|debajo|ánder","Come with me, please.=Ven conmigo, por favor."],
@@ -51,7 +52,22 @@ function alertMsg(){app.insertAdjacentHTML('afterbegin','<p class="c">Este naveg
 function el(tag,txt,cls,fn){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;app.append(e);return e}
 const btn=(t,f,c)=>el('button',t,c,f);
 function page(title){app.innerHTML='';scrollTo(0,0);if(title){btn('‹ Inicio',home);el('h1',title)}}
+const EV={nom:'🎉 Año Nuevo',w:'new year|año nuevo|niú íar;party|fiesta|párti;fireworks|fuegos artificiales|fáiruerks;midnight|medianoche|mídnait;to celebrate|celebrar|tu sélebreit;wish|deseo|uísh;toast|brindis|tóust;hug|abrazo|jag;gift|regalo|guift;countdown|cuenta regresiva|cáuntdaun'.split(';').map(x=>x.split('|'))};ALL.push(...EV.w);
+const PR=[['lentes','🕶️ Lentes 2027',0],['rascador','🪵 Rascador',1],['collar','🔔 Collar',2],['casco','⚡ Casco de superhéroe',4],['mex','🇲🇽 Sombrero mexicano',7],['bufanda','🧣 Bufanda',11],['corona','👑 Corona',16]];
+const nLes=()=>L.filter(l=>(S.done||{})[l.nom]).length;
+const has=p=>p[2]?nLes()>=p[2]:!!(S.done||{})[EV.nom];
+const ART={lentes:'<g fill="#38bdf8" fill-opacity=".55" stroke="#7c3aed" stroke-width="5"><rect x="62" y="66" width="34" height="26" rx="9"/><rect x="104" y="66" width="34" height="26" rx="9"/><path d="M96 76h8" fill="none"/></g><text x="100" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#db2777">2027</text>',
+rascador:'<path d="M162 205v-75h16v75z" fill="#d6a35c"/><path d="M162 142l16 6M162 158l16 6M162 174l16 6M162 190l16 6" stroke="#8b5a2b" stroke-width="3"/><rect x="148" y="120" width="44" height="12" rx="6" fill="#2563eb"/><rect x="146" y="204" width="48" height="12" rx="4" fill="#2563eb"/>',
+collar:'<path d="M68 122q32 20 64 0" stroke="#dc2626" stroke-width="9" fill="none"/><circle cx="100" cy="140" r="8" fill="#facc15"/>',
+casco:'<path d="M50 68q0-58 50-58t50 58q-50-20-100 0z" fill="#dc2626"/><path d="M106 14l-20 24h13l-7 18 24-27h-13z" fill="#facc15"/>',
+mex:'<ellipse cx="100" cy="42" rx="80" ry="15" fill="#d97706" stroke="#16a34a" stroke-width="5"/><path d="M72 42q6-46 28-42t28 42z" fill="#eab308"/><path d="M75 32q25 8 50 0" stroke="#dc2626" stroke-width="7" fill="none"/>',
+bufanda:'<path d="M66 122q34 24 68 0v14q-34 22-68 0zM118 136h16v40h-16z" fill="#16a34a"/>',
+corona:'<path d="M74 40l-4-32 16 16 14-22 14 22 16-16-4 32z" fill="#facc15" stroke="#b45309" stroke-width="2"/>'};
+function rocky(){const on=id=>PR.some(p=>p[0]==id&&has(p));return `<svg viewBox="0 0 200 220" width="180" role="img" aria-label="Rocky, el gato"><path d="M145 185q45-5 30-65" stroke="#f28c28" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="165" rx="52" ry="48" fill="#f28c28"/><ellipse cx="100" cy="176" rx="30" ry="34" fill="#fff"/><g fill="#fff" stroke="#d9731a"><ellipse cx="75" cy="208" rx="18" ry="10"/><ellipse cx="125" cy="208" rx="18" ry="10"/></g><path d="M52 70L48 18l40 26zM148 70l4-52-40 26z" fill="#f28c28"/><path d="M58 52l-2-22 18 14zM142 52l2-22-18 14z" fill="#f9a8b4"/><circle cx="100" cy="82" r="52" fill="#f28c28"/><path d="M86 34l4 16M100 31v18M114 34l-4 16" stroke="#c2610c" stroke-width="5"/><ellipse cx="100" cy="106" rx="30" ry="22" fill="#fff"/><g class="aw" fill="#1f2937"><ellipse cx="80" cy="80" rx="6" ry="9"/><ellipse cx="120" cy="80" rx="6" ry="9"/></g><g class="zz"><path d="M70 80q10 9 20 0M110 80q10 9 20 0" stroke="#1f2937" stroke-width="4" fill="none"/><text x="156" y="44" font-size="26" font-weight="800" fill="#7c3aed">Zzz</text></g><path d="M94 96h12l-6 8z" fill="#ec4899"/><path d="M100 104q-6 12-14 5M100 104q6 12 14 5M70 102l-34-6M70 110l-32 6M130 102l34-6M130 110l32 6" stroke="#7c3a10" stroke-width="2" fill="none"/>${Object.keys(ART).filter(on).filter(k=>{const head=['corona','mex','casco'];return !head.includes(k)||k==head.find(on)}).map(k=>ART[k]).join('')}</svg>`}
+function pet(){page('Rocky, mi gato');el('div','','c').innerHTML=rocky();el('p',`Lecciones superadas: ${nLes()}. Acierta 7 de 10 para superar una lección.`,'m');PR.forEach(p=>el('p',(has(p)?'✅ ':'🔒 ')+p[1]+(has(p)?'':p[2]?`: supera ${p[2]} ${p[2]>1?'lecciones':'lección'}`:': supera el desafío de Año Nuevo'),'c'))}
 function home(){page();el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
+const r=el('button','','c',pet);r.style.textAlign='center';r.innerHTML=rocky()+'<div>Rocky: ver mis premios</div>';
+if(new Date()<new Date(2027,0,16)){const b=btn('🎆 Evento de Año Nuevo: ¡aprende 10 palabras! 🥂',()=>learn(EV,0));b.style.cssText='background:linear-gradient(90deg,#7c3aed,#db2777,#c2410c);color:#fff;border:0;text-align:center'}
 btn('Aprender 100 palabras',()=>list('p'),'p');btn('Aprender 110 adjetivos',()=>list('a'),'p');
 btn('Escuchar pronunciación',listen);
 btn('😕 Las que no me sé',hard);btn('Repasar palabras aprendidas',review);btn('Mis evaluaciones',evals);btn('Mi progreso',progress)}
@@ -68,7 +84,8 @@ const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]|\(.*\)/g,'').trim();
 function quiz(words,dir,name,isEval){let q=mix(words);while(dir=='les'&&q.length<10)q=q.concat(mix(words));q=q.slice(0,10);let i=0,good=0,noMic=false;
 (function next(){if(i==q.length){const pc=Math.round(good/q.length*100);if(isEval){S.ev.push([new Date().toLocaleDateString('es-CL'),name,pc]);save()}
-page('Resultado');el('p',`${good} de ${q.length} correctas (${pc}%)`,'c w');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');return}
+let win='';if(dir=='les'){const before=PR.filter(has);if(good>=7){S.done=S.done||{};S.done[name]=1;save();win=PR.filter(p=>has(p)&&!before.includes(p)).map(p=>p[1]).join(', ')}}
+page('Resultado');el('p',`${good} de ${q.length} correctas (${pc}%)`,'c w');if(dir=='les'){el('p',good<7?'Necesitas 7 aciertos para ganar el premio de Rocky.':win?'🎁 Rocky ganó: '+win:'¡Lección superada! Rocky está feliz.','c');el('div','','c').innerHTML=rocky()}btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');return}
 const w=q[i],talk=dir=='les'&&i%3==2&&!noMic,es=talk||dir=='es'||((dir=='mix'||dir=='les')&&i%2==0),ans=es?w[0]:w[1];page(name);el('p',`Pregunta ${i+1} de ${q.length}. `+(talk?'Di o escribe esta palabra en inglés:':`Traduce al ${es?'inglés':'español'}:`),'m');el('div',talk?w[0]:es?w[1]:w[0],'c w');
 let done=false;const answer=v=>{if(done)return;done=true;const ok=ans.split(',').concat(ans).some(a=>norm(v)==norm(a))||ALL.some(x=>(es?x[1]==w[1]&&norm(x[0])==norm(v):x[0]==w[0]&&norm(x[1])==norm(v)));
 if(ok){good++;S.pts+=10;S.ok[w[0]]=1;delete S.nose[w[0]]}else{delete S.ok[w[0]];if(!talk)S.nose[w[0]]=1}save();
@@ -76,6 +93,7 @@ const m=el('p',ok?'¡Correcto! +10 puntos':'La respuesta es: '+ans,'c');m.style.
 if(isEval){mix([w,...mix(ALL.filter(x=>norm(x[1])!=norm(w[1]))).slice(0,3)]).forEach(o=>btn(es?o[0]:o[1],()=>answer(es?o[0]:o[1])))}
 else{const good1=talk?[w[0]]:es?ALL.filter(x=>x[1]==w[1]).map(x=>x[0]):ans.split(',').concat(ans);
 btn('🔊 Escuchar',()=>say(talk||!es?w[0]:w[1],.85,talk||!es?'en-US':'es-US'),'p');if(talk)speak(good1,()=>answer(ans),()=>done,es?'en-US':'es-CL');
+if(dir=='les'){const hoy=new Date().toLocaleDateString('es-CL');if(S.help!=hoy){const hb=btn('🐱 Pedir ayuda a Rocky (1 vez al día)',()=>{if(done||S.help==hoy)return;S.help=hoy;save();hb.textContent='🐱 Rocky dice: '+ans;hb.disabled=true})}else el('p','🐱 Rocky ya te ayudó hoy. Vuelve mañana.','m')}
 const inp=el('input','');inp.placeholder=talk?'Escribe o dicta con el teclado':'Escribe la traducción';inp.oninput=()=>{if(good1.some(g=>clean(g)==clean(inp.value)))answer(ans)};inp.autocapitalize='off';inp.lang=es?'en':'es';inp.onkeydown=e=>{if(e.key=='Enter')answer(inp.value)};btn('Comprobar',()=>answer(inp.value));
 btn(talk?'Omitir':'😕 No me la sé',()=>{if(!talk)return answer('');if(done)return;i++;next()})}})()}
 const clean=s=>norm(s).replace(/[^a-z ]/g,'');
@@ -100,5 +118,6 @@ const draw=()=>{box.innerHTML='';ALL.filter(w=>norm(w[0]+' '+w[1]).includes(norm
 function review(){page('Repaso');const k=ALL.filter(w=>S.ok[w[0]]);if(!k.length){el('p','Aún no hay palabras aprendidas. Responde bien en una práctica y aparecerán aquí.','c');return}btn('Ponerme a prueba',()=>quiz(k,'mix','Repaso'),'p');words(k)}
 function progress(){page('Mi progreso');el('p',S.pts+' puntos','c w');
 for(const[t,n]of[['p','Palabras'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
+let siesta;const despertar=()=>{document.body.classList.remove('dorm');clearTimeout(siesta);siesta=setTimeout(()=>document.body.classList.add('dorm'),30000)};['pointerdown','keydown','input','scroll'].forEach(e=>addEventListener(e,despertar,true));despertar();
 home();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
