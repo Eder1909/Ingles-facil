@@ -105,6 +105,7 @@ button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);
 .esc,.probador{background:var(--mio,none) center/cover,var(--card)}.probador{color:var(--ink)}.esc{border-radius:18px}.esc .fdo,.probador .fdo{display:none}
 .logro{text-align:center;margin:0;opacity:.6}.logro span{display:block;font-size:2.8rem}.logro b,.logro small{display:block}.logro.ganado{opacity:1;border:3px solid #f59e0b;box-shadow:0 0 12px #f59e0b88}
 .insignias{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}.insignias .insignia{width:100%;aspect-ratio:1;margin:0;padding:0;border-radius:50%;text-align:center;font-size:1.8rem;filter:grayscale(1);opacity:.35}.insignias .ganada{filter:none;opacity:1;border:3px solid #f59e0b;background:#fef3c7;box-shadow:0 0 10px #f59e0b99}
+.novedad{display:flex;gap:14px;align-items:center}.novedad span{font-size:2.8rem}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
 <script>
@@ -208,7 +209,7 @@ const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let users=rd('if_users',{});
 const hash=s=>[...s].reduce((a,c)=>(a*33+c.charCodeAt(0))>>>0,5381);
-function enter(u){KEY='if:'+u;S=Object.assign({ok:{},nose:{},ev:[],pts:0},rd(KEY,{}));if(S.lessonFormat!==2){S.done={};S.stars={};S.lessonFormat=2;save()}wr('if_ses',u);if(!S.regalo){cobrar();S.cofres++;S.regalo=1;save()}S.animal?(S.intro?home():guide()):choose();nube()}
+function enter(u){KEY='if:'+u;S=Object.assign({ok:{},nose:{},ev:[],pts:0},rd(KEY,{}));if(S.lessonFormat!==2){S.done={};S.stars={};S.lessonFormat=2;save()}wr('if_ses',u);if(!S.regalo){cobrar();S.cofres++;S.regalo=1;save()}S.animal?(S.intro?(S.visto===3?home():novedades()):guide()):choose();nube()}
 function login(){page();el('h1','INGLÉS FÁCIL');el('p','Entra o crea tu perfil en este teléfono','m');
 const n=el('input','');n.placeholder='Tu nombre';const c=el('input','');c.type='password';c.placeholder='Tu clave';const msg=el('p','','c');msg.textContent='No uses una clave importante.';
 const data=()=>{const u=n.value.trim().toLowerCase();if(!u||c.value.length<4){msg.textContent='Escribe tu nombre y una clave de 4 o más caracteres.';return}return u};
@@ -219,13 +220,16 @@ function choose(){page();el('h1','Elige tu mascota');const n=el('input','');n.pl
 function start(){const u=rd('if_ses',null);u&&Object.hasOwn(users,u)?enter(u):login()}
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
 const wk=k=>day((new Date().getDay()+6)%7+7*k);
-function mark(name){if(lanzActivo()){S.lanz=S.lanz||[];if(!S.lanz.includes(name))S.lanz.push(name)}S.w=S.w||{};const a=S.w[wk(0)]=S.w[wk(0)]||[];if(!a.includes(name))a.push(name);if(S.last!=day()){S.racha=S.last==day(1)?(S.racha||0)+1:1;S.last=day()}}
+function mark(name){suma('lec');if(lanzActivo()){S.lanz=S.lanz||[];if(!S.lanz.includes(name))S.lanz.push(name)}S.w=S.w||{};const a=S.w[wk(0)]=S.w[wk(0)]||[];if(!a.includes(name))a.push(name);if(S.last!=day()){S.racha=S.last==day(1)?(S.racha||0)+1:1;S.last=day()}}
 const board=k=>Object.keys(users).map(u=>[u,((rd('if:'+u,{}).w||{})[wk(k)]||[]).length]).sort((a,b)=>b[1]-a[1]);
 const champs=()=>{const b=board(1);return b.filter(x=>x[1]>=META).map(x=>x[0])};
 const isChamp=()=>champs().some(u=>'if:'+u==KEY);
 function rank(){if(S.token){page('Competencia semanal');const c=el('p','Cargando…','m');sync().then(d=>{if(d&&c.isConnected){c.remove();tabla(d)}}).catch(e=>{c.textContent=e.message});return}page('Competencia semanal');btn('👥 Competir con amigos',amigos,'p');el('p',`Meta: ${META} lecciones distintas de lunes a domingo. Quien la cumpla gana el trofeo 🏆 durante la semana siguiente.`,'c');board(0).forEach(([u,n],i)=>el('p',`${i+1}. ${u}: ${n} ${n==1?'lección':'lecciones'}`,'c'));const c=champs();el('p',c.length?'🏆 Semana pasada: '+c.join(', '):'La semana pasada no hubo ganador.','m')}
 const META=5;
 const hechas=()=>((S.w||{})[wk(0)]||[]).length;
+function novedades(){page();el('h1','✨ ¡Novedades!');
+[['🖼️','Fondos','Ponle a tu mascota el fondo que quieras desde el 🚪 Armario.'],['🎁','Regalos','Cofres de regalo, y puedes regalar accesorios a tus amigos desde la 🛍️ Tienda.'],['🏅','Logros',`${LOGROS.length} logros con premios. Están en tu perfil 👤 y en Jugar y competir.`],['🚀','Eventos','Revisa 🎉 Eventos para no perderte sus premios.'],['❤️','Vidas','Solo en las lecciones de palabras, adjetivos y modo libre. Si te quedas sin vidas, ¡repasa!'],['🎯','Misiones diarias','Tres misiones cada día. Complétalas y gana premios y un cofre.']].forEach(([i,t,d])=>el('div','','c novedad').innerHTML=`<span>${i}</span><div><b>${t}</b><br>${d}</div>`);
+const listo=()=>{S.visto=3;save()};btn('¡Entendido! 🚀',()=>{listo();home()},'p');btn('🏅 Ver mis logros',()=>{listo();logros()})}
 function guide(n){n=typeof n=='number'?n:0;const P=[
 ['👋','¡Hola!','Aquí aprendes inglés desde cero, jugando con tu mascota.','#2563eb'],
 ['📚','¿Qué aprender?','⭐ 100 palabras esenciales, 📚 Vocabulario general y 🎨 110 Adjetivos. El 🔓 Modo libre, desde el nivel 4, mezcla todo e incluye 200 adjetivos.','#1d4ed8'],
@@ -237,10 +241,15 @@ function guide(n){n=typeof n=='number'?n:0;const P=[
 ['👥','Amigos 🌐','Crea un usuario con un apodo y una clave, envía solicitudes y mira sus perfiles. Quien supere más lecciones en la semana gana 1 cofre y 20 premios.','#be185d'],
 ['🌍','Liga mundial 🌐','Con tu usuario juntas EXP cada semana y compites para subir: Madera, Plata, Diamante, Esmeralda y Obsidiana.','#0f766e'],
 ['☁️','Internet y tu clave','Con usuario de Amigos, tu progreso se guarda en internet y puedes recuperarlo en otro teléfono. Anota ese usuario y esa clave. No compartas datos personales.','#1e40af'],
+['🖼️','Fondos','Compra o gana fondos y ponlos desde tu 🚪 Armario. Tu mascota los muestra en la tienda y en el camino.','#0e7490'],
+['🎁','Regalos','Recibe cofres y regala accesorios a tus amigos desde la 🛍️ Tienda (necesitas usuario de Amigos).','#be185d'],
+['🏅','Logros',`Hay ${LOGROS.length}: desde tu primera lección hasta retos extremos. Cada uno da premios; míralos en tu perfil 👤.`,'#b45309'],
+['❤️','Vidas','Tienes 5 vidas en las lecciones de palabras, adjetivos y modo libre. Si te quedas sin vidas, ¡repasa! Vuelven en 10 minutos o puedes comprar más.','#b91c1c'],
+['📋','Misiones diarias','Supera 1 lección, acierta 15 respuestas y arma 3 frases. Cada una da 10 premios y las tres, un cofre. Cambian a medianoche, hora de Chile.','#15803d'],
 ['🎯','¡Tu meta!',`Supera ${META} lecciones en la semana para el trofeo 🏆 y revisa los 🎉 Eventos.`,'#a16207']];
 const [ico,t,txt,col]=P[n];page();el('p',P.map((x,i)=>i==n?'●':'○').join(' '),'puntos');
 el('div','','guia').innerHTML=`<span>${ico}</span><h2>${t}</h2><p>${txt}</p>`;app.lastChild&&(app.lastChild.style.background=col);if(n==4)el('div','','c vitrina').innerHTML=rocky();
-btn(n<P.length-1?'Siguiente ➡️':'¡Empezar! 🚀',()=>{if(n<P.length-1)return guide(n+1);S.intro=1;save();home()},'p');if(n)btn('⬅️ Atrás',()=>guide(n-1));if(n<P.length-1)btn('Saltar',()=>{S.intro=1;save();home()})}
+btn(n<P.length-1?'Siguiente ➡️':'¡Empezar! 🚀',()=>{if(n<P.length-1)return guide(n+1);S.intro=1;S.visto=3;save();home()},'p');if(n)btn('⬅️ Atrás',()=>guide(n-1));if(n<P.length-1)btn('Saltar',()=>{S.intro=1;S.visto=3;save();home()})}
 function cuenta(){page('Mi cuenta');const u=KEY.slice(3);el('p','👤 Nombre: '+u,'c preg2');
 let ver=false;const c=el('p','','c preg2');const pinta=()=>c.textContent='🔑 Clave: '+(!S.clave?'no guardada aún':ver?S.clave:'••••••');pinta();
 if(S.clave){const b=btn('👁️ Mostrar clave',()=>{ver=!ver;pinta();b.textContent=ver?'🙈 Ocultar clave':'👁️ Mostrar clave'},'p')}else el('p','Cierra sesión y vuelve a entrar, o escribe una clave nueva aquí abajo.','m');
@@ -282,7 +291,7 @@ function fichas(en,fin){const t=en.replace(/[¡!¿?.,]/g,'').split(' ');el('p','
 const ficha=(x,f)=>{const b=document.createElement('button');b.textContent=x.w;b.onclick=f;return b};
 const palabras=mix(t).map((w,id)=>({w,id}));
 const pinta=()=>{linea.innerHTML='';banco.innerHTML='';pick.forEach(x=>linea.append(ficha(x,()=>{if(listo)return;pick=pick.filter(y=>y!=x);pinta()})));palabras.forEach(x=>{const b=ficha(x,()=>{if(listo||pick.includes(x))return;pick.push(x);say(x.w.length?x.w:' ');pinta()});b.disabled=pick.includes(x);banco.append(b)});if(ver)ver.disabled=listo||pick.length<t.length};
-el('p','','m').textContent='';btn('🔊 Oír la frase (pista)',()=>say(en));ver=btn('Comprobar',()=>{if(listo||pick.length<t.length)return;listo=true;ver.disabled=true;const bien=pick.map(x=>x.w).join(' ')==t.join(' ');linea.className='linea '+(bien?'bien':'mal');say(en);fin(bien)},'p');pinta()}
+el('p','','m').textContent='';btn('🔊 Oír la frase (pista)',()=>say(en));ver=btn('Comprobar',()=>{if(listo||pick.length<t.length)return;listo=true;ver.disabled=true;const bien=pick.map(x=>x.w).join(' ')==t.join(' ');linea.className='linea '+(bien?'bien':'mal');say(en);if(bien)suma('fr');fin(bien)},'p');pinta()}
 FR.push(...'Thank you my friend=Gracias mi amigo;My mother is here=Mi madre está aquí;Open the door please=Abre la puerta por favor;I drink milk=Yo bebo leche;I read a book=Yo leo un libro;The car is in the street=El auto está en la calle;I sleep at night=Yo duermo de noche;I like it very much=Me gusta mucho;Come with me=Ven conmigo;There is a park=Hay un parque;Who is that=Quién es ese;I always eat bread=Siempre como pan;See you tomorrow=Nos vemos mañana;The house is new=La casa es nueva;The water is cold=El agua está fría;I am very tired=Estoy muy cansado'.split(';').map(x=>x.split('=')));
 const EV2={nom:'🥂 Fiesta 2027',w:'balloon|globo|balún;candle|vela|cándol;cake|torta|kéik;dance|bailar|dans;music|música|miúsic;family dinner|cena familiar|fámili díner;grape|uva|gréip;suitcase|maleta|sútkéis;luck|suerte|lak;resolution|propósito|resolúshon'.split(';').map(x=>x.split('|'))};ALL.push(...EV2.w);
 PR.push(['fiesta','🥳 Gorro de fiesta',0,['🥂 Fiesta 2027']],['fuegos','🎆 Fuegos artificiales',0,['🎉 Año Nuevo','🥂 Fiesta 2027']]);
@@ -443,7 +452,7 @@ el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
 fila('despensa',[nombrar(btn('🛍️',()=>shop()),'Tienda'),nombrar(btn('🚪',armario),'Armario'),nombrar(btn(rewardName().icon+' '+(S.treats||0),()=>shop(),'saldo'),'Para comprar: '+(S.treats||0))]);
 btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');
 if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');
-if(lanzActivo())btn('🚀 ¡Evento de lanzamiento! Premios por 7 días',lanzamiento,'lanz');el('h2','Aprender');btn('⭐ 100 palabras esenciales',()=>list('e'),'p');btn('📚 Vocabulario general',()=>list('p'),'p');btn('🎨 Adjetivos',()=>list('a'),'p');btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');
+if(lanzActivo())btn('🚀 ¡Evento de lanzamiento! Premios por 7 días',lanzamiento,'lanz');btn(`🎯 Misiones diarias ${misHechas()}/3`,misiones,'p');el('h2','Aprender');btn('⭐ 100 palabras esenciales',()=>list('e'),'p');btn('📚 Vocabulario general',()=>list('p'),'p');btn('🎨 Adjetivos',()=>list('a'),'p');btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');
 if(esEder())btn('👑 Lanzar cofre raro para todos',lanzarCofre,'lanz');el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank),btn(`🏅 Logros ${revisarLogros()}/${LOGROS.length}`,logros)]);
 ligaSync().catch(()=>{});sync().catch(()=>{});
 btn('🎉 Eventos',events,'ev');
@@ -494,18 +503,18 @@ async function lanzarCofre(){const clave=prompt('Clave secreta para lanzar el co
 function regaloMundial(){const hueco=el('div','','');const poner=()=>{if(!hueco.isConnected||!ultimoRegalo||ultimoRegalo<=(S.regaloGlobal||0))return;const b=document.createElement('button');b.className='lanz';b.textContent='🎁 ¡Cofre raro para todos! Toca para guardarlo';b.onclick=()=>{if(ultimoRegalo<=(S.regaloGlobal||0))return;S.regaloGlobal=ultimoRegalo;cobrar();S.cofres++;S.raros=(S.raros||0)+1;save();b.textContent='✅ Guardado en Mis cofres';b.disabled=true};hueco.append(b)};
 if(Date.now()-revisado<20000)return poner();revisado=Date.now();rpc('if_regalo_ver',{}).then(id=>{ultimoRegalo=id||0;poner()}).catch(()=>{})}
 function quiz(words,dir,name,isEval){const li=PARTS.find(l=>l.nom==name)||L.find(l=>l.nom==name),same=li?PARTS.filter(l=>l.t==li.t):[],tier=dir=='les'&&li?(li.t=='free'?Math.floor((li.part-1)/2):(li.part||1)-1):1;
-let pool=mix(FR.concat(li&&li.ex?[li.ex]:[]).filter(([en])=>words.some(w=>(' '+clean(en)+' ').includes(' '+clean(w[0])+' '))));if(!pool.length)pool=mix(FR);let q=mix(words).slice(0,10);let i=0,good=0,noMic=false;
-(function next(){if(i==q.length)return fin();if(!isEval&&!hayVidas())return sinVidas(()=>next());
+let pool=mix(FR.concat(li&&li.ex?[li.ex]:[]).filter(([en])=>words.some(w=>(' '+clean(en)+' ').includes(' '+clean(w[0])+' '))));if(!pool.length)pool=mix(FR);let q=mix(words).slice(0,10);let i=0,good=0,noMic=false;const usaVidas=dir=='les'&&!!li&&!isEval;
+(function next(){if(i==q.length)return fin();if(usaVidas&&!hayVidas())return sinVidas(()=>next());
 const k=dir=='les'?[['elige','oye','habla','elige','frase'],['escribe','elige','habla','frase','oye'],['escribe','oye','habla','frase','escribe']][tier][i%5]:'';
-if(k=='frase'){const [en,sp]=pool[Math.floor(i/5)%pool.length];page(name);barra(i,q.length);regaloMundial();corazones();el('p','🧩 Arma la frase en inglés','m');el('div',sp,'c preg2');let hecho=false;
-const cerrar=ok=>{if(hecho)return;hecho=true;if(ok){good++;addPoints(10)}else if(!isEval)perderVida();const m=el('p',ok?'✅ ¡Muy bien!':'❌ Es: '+en,'c preg2');m.style.color=ok?'var(--ok)':'var(--no)';m.scrollIntoView({block:'center'});setTimeout(()=>{if(m.isConnected){i++;next()}},ok?1200:3000)};
+if(k=='frase'){const [en,sp]=pool[Math.floor(i/5)%pool.length];page(name);barra(i,q.length);regaloMundial();if(usaVidas)corazones();el('p','🧩 Arma la frase en inglés','m');el('div',sp,'c preg2');let hecho=false;
+const cerrar=ok=>{if(hecho)return;hecho=true;if(ok){good++;addPoints(10)}else if(usaVidas)perderVida();const m=el('p',ok?'✅ ¡Muy bien!':'❌ Es: '+en,'c preg2');m.style.color=ok?'var(--ok)':'var(--no)';m.scrollIntoView({block:'center'});setTimeout(()=>{if(m.isConnected){i++;next()}},ok?1200:3000)};
 fichas(en,cerrar);btn('↩️ Borrar',()=>{if(!hecho)next()});btn('🤷 No me la sé',()=>cerrar(false));return}
 const w=q[i],talk=k=='habla'&&libre('voz'),lq=k=='oye'&&libre('oido'),es=!lq&&(talk||dir=='es'||(dir!='en'&&i%2==0)),ans=es?w[0]:w[1],elegir=isEval||k=='elige'||(k=='habla'&&!talk);
-page(name);barra(i,q.length);regaloMundial();corazones();el('p',talk?'🎤 Di esta palabra':lq?'👂 ¿Qué significa lo que oyes?':elegir?'Elige la respuesta':es?'Escríbelo en inglés':'Escríbelo en español','m');
+page(name);barra(i,q.length);regaloMundial();if(usaVidas)corazones();el('p',talk?'🎤 Di esta palabra':lq?'👂 ¿Qué significa lo que oyes?':elegir?'Elige la respuesta':es?'Escríbelo en inglés':'Escríbelo en español','m');
 el('div',lq?'🔊':talk?w[0]:es?w[1]:w[0],'c preg');if(lq)say(w[0]);
 let done=false;const answer=v=>{if(done)return;done=true;
 const ok=ans.split(',').concat(ans).some(a=>norm(v)==norm(a))||ALL.some(x=>es?x[1]==w[1]&&norm(x[0])==norm(v):x[0]==w[0]&&norm(x[1])==norm(v));
-if(ok){good++;addPoints(10);S.ok[w[0]]=1;if(S.nose[w[0]]){S.aciertos=S.aciertos||{};const n=S.aciertos[w[0]]=(S.aciertos[w[0]]||0)+1;if(n>=METAN){delete S.nose[w[0]];delete S.aciertos[w[0]]}}}else{if(!isEval)perderVida();delete S.ok[w[0]];if(!talk)S.nose[w[0]]=1}save();
+if(ok){good++;addPoints(10);S.ok[w[0]]=1;suma('ok');if(S.nose[w[0]]){S.aciertos=S.aciertos||{};const n=S.aciertos[w[0]]=(S.aciertos[w[0]]||0)+1;if(n>=METAN){delete S.nose[w[0]];delete S.aciertos[w[0]]}}}else{if(usaVidas)perderVida();delete S.ok[w[0]];if(!talk)S.nose[w[0]]=1}save();
 const m=el('p',ok?'✅ ¡Muy bien!':'❌ Es: '+ans,'c preg2');m.style.color=ok?'var(--ok)':'var(--no)';if(libre('oido'))say(w[0]);m.scrollIntoView({block:'center'});setTimeout(()=>{if(m.isConnected){i++;next()}},ok?1000:2500)};
 const fila=()=>el('div','','fila');
 if(talk){speak([w[0]],()=>answer(w[0]),()=>done,'en-US')}
@@ -803,10 +812,19 @@ function vidas(){if(S.vidas===undefined)S.vidas=5;if(S.vidas<=0&&Date.now()>=(S.
 const hayVidas=()=>vidas()>0;
 function perderVida(){if(vidas()<=0)return;S.vidas--;if(S.vidas==0)S.vuelven=Date.now()+600000;save()}
 const corazones=()=>el('p','❤️'.repeat(vidas())+'🤍'.repeat(5-vidas()),'c');
+// Misiones diarias (se reinician a medianoche, hora de Chile)
+const DIARIAS=[['lec',1,'📚','Supera 1 lección'],['ok',15,'✅','Acierta 15 respuestas'],['fr',3,'🧩','Arma 3 frases']];
+function mis(){const d=chile().dia;if(!S.mis||S.mis.dia!==d)S.mis={dia:d,lec:0,ok:0,fr:0,cobradas:{}};return S.mis}
+function suma(k){mis()[k]++;save()}
+const misHechas=()=>DIARIAS.filter(([k,n])=>mis()[k]>=n).length;
+function misiones(){cobrar();page('Misiones diarias');const m=mis(),s=chile().resta;el('p',`⏳ Se renuevan en ${Math.floor(s/3600)} h ${Math.floor(s/60)%60} min`,'m');
+DIARIAS.forEach(([k,n,ico,t])=>{const ya=m.cobradas[k],lista=m[k]>=n,b=btn('',()=>{if(mis().cobradas[k]||mis()[k]<n)return;mis().cobradas[k]=1;S.treats=(S.treats||0)+10;save();misiones()},'mision'+(lista&&!ya?' lista':''));b.disabled=ya||!lista;b.innerHTML=`<strong>${ya?'✅':ico} ${t}</strong><br><small>${Math.min(m[k],n)} de ${n} · 🎁 10 premios${lista&&!ya?' · ¡Toca para reclamar!':''}</small>`;const br=el('progress','');br.max=n;br.value=Math.min(m[k],n)});
+const todas=DIARIAS.every(([k])=>m.cobradas[k]),b=btn(m.cofre?'✅ Cofre del día reclamado':todas?'🎁 ¡Reclama tu cofre del día!':'🔒 Reclama las 3 misiones y gana un cofre',()=>{if(mis().cofre||!todas)return;mis().cofre=1;S.cofres++;save();misiones()},'p');b.disabled=!!m.cofre||!todas;if(S.cofres>0)btn(`Abrir mis cofres (${S.cofres})`,cofre)}
 function sinVidas(seguir){page('Vidas');const n=vidas(),r=rewardName();corazones();
 if(n==0){const p=el('p','','c preg2'),tic=()=>{const s=Math.ceil((S.vuelven-Date.now())/1000);p.textContent=`Vuelven en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tic();const t=setInterval(()=>{if(!p.isConnected)return clearInterval(t);if(hayVidas()){clearInterval(t);sinVidas(seguir)}else tic()},1000)}
 const comprar=(cuantas,precio)=>btn(`Comprar ${cuantas==1?'1 vida':'las 5 vidas'} por ${precio} ${r.icon}`,()=>{cobrar();if((S.treats||0)<precio){alert(`Te faltan ${precio-(S.treats||0)} ${r.icon}`);return}S.treats-=precio;S.vidas=cuantas==1?Math.min(5,vidas()+1):5;save();sinVidas(seguir)},'p');
 if(n<5){comprar(1,10);comprar(5,40)}
+if(n==0){el('p','📖 ¡Te quedaste sin vidas! Repasa tus palabras mientras vuelven.','c preg2');btn('😕 Repasar las que no me sé',hard,'p');btn('🔁 Repasar las aprendidas',review)}
 if(n>0&&seguir)btn('▶️ Continuar la lección',seguir,'p')}
 const inicioVidas=home;home=function(){inicioVidas();btn(`❤️ ${vidas()} de 5 vidas`,()=>sinVidas())};
 // Regalar a un amigo
