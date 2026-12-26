@@ -86,7 +86,7 @@ button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);
 .chispa{position:absolute;left:46%;top:34%;font-style:normal;font-size:1.8rem;pointer-events:none;animation:estalla 1.1s ease-out forwards}@keyframes estalla{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
 .aviso{color:#fff;text-align:center;font-weight:900;font-size:1.5rem;border-radius:16px;padding:14px;animation:sacude .6s}@media(prefers-reduced-motion:reduce){.arca svg,.aviso{animation:none!important}.chispa{display:none}}
 .nos,.dots{width:54px;height:54px}.nos{right:76px;font-size:1.6rem}.dots{right:14px}
-.mic{font-size:1.4rem;padding:22px}.mic.oyendo{background:#dc2626;border-color:#dc2626;color:#fff}
+.mic{font-size:1.4rem;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mic.oyendo{transform:scale(1.04)}.mic.oyendo{background:#dc2626;border-color:#dc2626;color:#fff}
 .linea{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center;justify-content:center;border-bottom:4px dashed var(--blue);padding:10px;margin-bottom:16px;background:var(--card);border-radius:16px}.linea button,.fichas button{width:auto;margin:0;font-size:1.2rem;box-shadow:0 4px 0 #0003}.linea.bien{border:4px solid var(--ok)}.linea.mal{border:4px solid var(--no)}.fichas{justify-content:center;margin-bottom:10px}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
@@ -156,7 +156,10 @@ const ALL=L.flatMap(l=>l.w);
 let KEY='if',S={ok:{},nose:{},ev:[],pts:0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const app=document.getElementById('app');
-function say(t,r=.85,lang='en-US'){if(!window.speechSynthesis)return alertMsg();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=r;speechSynthesis.speak(u)}
+const LAT=['es-MX','es-US','es-419','es-CL','es-AR','es-CO','es-PE','es-VE'];
+function vozLatina(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],lg=v=>v.lang.replace('_','-');for(const l of LAT){const v=vs.find(v=>lg(v)==l);if(v)return v}return vs.find(v=>/^es/i.test(v.lang)&&!/^es-ES/i.test(lg(v)))}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+function say(t,r=.85,lang='en-US'){if(!window.speechSynthesis)return alertMsg();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;if(/^es/.test(lang)){u.lang='es-MX';const v=vozLatina();if(v){u.voice=v;u.lang=v.lang.replace('_','-')}}u.rate=r;speechSynthesis.speak(u)}
 function alertMsg(){app.insertAdjacentHTML('afterbegin','<p class="c">Este navegador no permite audio. Abre la app en Chrome o Safari.</p>')}
 function el(tag,txt,cls,fn){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;app.append(e);return e}
 const btn=(t,f,c)=>el('button',t,c,f);
@@ -178,6 +181,9 @@ function rocky(){const on=id=>PR.some(p=>p[0]==id&&has(p));const alt=ALT[S.anima
 if(S.animal&&S.animal!='gato'){const dog=S.animal=='perro',col=dog?'#a16207':'#94a3b8';
 s=s.replace(/<path d="M52 70L48[^>]*><path d="M58 52[^>]*>/,dog?'<g fill="#713f12"><ellipse cx="44" cy="84" rx="19" ry="40"/><ellipse cx="156" cy="84" rx="19" ry="40"/></g>':'<g fill="#94a3b8" stroke="#f9a8b4" stroke-width="7"><ellipse cx="72" cy="38" rx="14" ry="36"/><ellipse cx="128" cy="38" rx="14" ry="36"/></g>').replace(/<path d="M86 34l4[^>]*>/,'').replaceAll('#f28c28',col)}
 if(S.color)s=s.replaceAll(BASE[S.animal]||BASE.gato,S.color);if(S.color2)s=s.replaceAll('fill="#fff"',`fill="${S.color2}"`);
+if(S.color)s=s.replace('<g fill="#713f12"><ellipse cx="44"',`<g fill="${S.color}"><ellipse cx="44"`);
+if(S.ojos)s=s.replace('<g class="aw" fill="#1f2937">',`<g class="aw" fill="${S.ojos}">`).replace('M110 80q10 9 20 0" stroke="#1f2937"',`M110 80q10 9 20 0" stroke="${S.ojos}"`);
+if(S.det)s=s.replace('<path d="M94 96h12l-6 8z" fill="#ec4899"/>',`<path d="M94 96h12l-6 8z" fill="${S.det}"/>`).replace('M130 110l32 6" stroke="#7c3a10"',`M130 110l32 6" stroke="${S.det}"`).replace('M114 34l-4 16" stroke="#c2610c"',`M114 34l-4 16" stroke="${S.det}"`);
 return s.replace(/<\/svg>$/,worn()+'</svg>')}
 function pet(){page(S.pet+', mi mascota');btn('Cambiar mascota',choose);el('div','','c').innerHTML=rocky();if(S.comidas>0){const f=COMIDA[S.animal]||COMIDA.gato;btn(`${f} Dar de comer (${S.comidas})`,()=>{S.comidas--;save();page(S.pet+' está feliz');el('div',f+' 😋 💖','c preg');el('div','','c vitrina').innerHTML=rocky();btn('Volver',pet,'p')},'p')}el('p',`Lecciones superadas: ${nLes()}. Acierta 7 de 10 para superar una lección.`,'m');PR.forEach(p=>el('p',(has(p)?'✅ ':'🔒 ')+p[1]+(has(p)?'':p[2]?`: supera ${p[2]} ${p[2]>1?'lecciones':'lección'}`:': supera el desafío de Año Nuevo'),'c'))}
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -229,8 +235,8 @@ const IC=t=>t=='p'?['👋','🧭','🔗','📍','🏃','❓','📌','💬','🚀
 const TINT={Rosado:'#ec489933',Verde:'#22c55e33',Morado:'#8b5cf633',Naranja:'#f9731633',Celeste:'#06b6d433'};
 const BASE={gato:'#f28c28',perro:'#a16207',conejo:'#94a3b8'};
 function ajustes(){page('Ajustes');el('div','','c').innerHTML=rocky();
-[['color','Color de tu mascota',BASE[S.animal]||BASE.gato],['color2','Color de panza, patas y hocico','#ffffff']].forEach(([k,t,d])=>{el('p',t);const i=el('input','');i.type='color';i.value=S[k]||d;i.style.height='64px';i.onchange=()=>{S[k]=i.value;save();ajustes()}});
-btn('Colores originales',()=>{delete S.color;delete S.color2;save();ajustes()});
+[['color','Color de cuerpo, cara y orejas',BASE[S.animal]||BASE.gato],['ojos','Color de los ojos','#1f2937'],['det','Color de los detalles de la cara (nariz, bigotes y rayas)','#7c3a10'],['color2','Color de panza, patas y hocico','#ffffff']].forEach(([k,t,d])=>{el('p',t);const i=el('input','');i.type='color';i.value=S[k]||d;i.style.height='64px';i.onchange=()=>{S[k]=i.value;save();ajustes()}});
+btn('Colores originales',()=>{delete S.color;delete S.color2;delete S.cara;delete S.ojos;delete S.det;save();ajustes()});
 btn(S.dark?'☀️ Cambiar a modo claro':'🌙 Activar modo oscuro',()=>{S.dark=!S.dark;save();ajustes()},'p');el('h2','Diseño del fondo');Object.keys(DIS).forEach(n=>btn(((S.diseno||'Mascotas')==n?'✅ ':'')+n+' '+DIS[n],()=>{S.diseno=n;save();ajustes()}));el('h2','Color del fondo');['Azul',...Object.keys(TINT)].forEach(n=>btn(((S.fondo||'Azul')==n?'✅ ':'')+n,()=>{S.fondo=n;save();ajustes()}).style.background=TINT[n]||'')}
 const DIS={Mascotas:'',Estrellas:'⭐',Corazones:'💙',Huellas:'🐾',Burbujas:'🫧',Liso:''};
 const barra=(v,max)=>{const p=el('progress','');p.max=max;p.value=v};
@@ -250,8 +256,8 @@ FR.push(...'Thank you my friend=Gracias mi amigo;My mother is here=Mi madre est�
 const EV2={nom:'🥂 Fiesta 2027',w:'balloon|globo|balún;candle|vela|cándol;cake|torta|kéik;dance|bailar|dans;music|música|miúsic;family dinner|cena familiar|fámili díner;grape|uva|gréip;suitcase|maleta|sútkéis;luck|suerte|lak;resolution|propósito|resolúshon'.split(';').map(x=>x.split('|'))};ALL.push(...EV2.w);
 PR.push(['fiesta','🥳 Gorro de fiesta',0,['🥂 Fiesta 2027']],['fuegos','🎆 Fuegos artificiales',0,['🎉 Año Nuevo','🥂 Fiesta 2027']]);
 function contador(){const c=el('div','','c preg2');const tic=()=>{const s=Math.floor((new Date(2027,0,1)-new Date())/1000);if(s<=0){events();return false}c.textContent=`⏳ El evento termina en ${Math.floor(s/86400)} d ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min ${s%60} s`;return true};tic();const t=setInterval(()=>{if(!c.isConnected||!tic())clearInterval(t)},1000)}
-function enroscado(){const a=S.animal||'gato',c=S.color||BASE[a],p=S.color2||'#fff';const orejas={gato:`<path d="M52 66l-2-32 26 18zM98 54l20-24 4 34z" fill="${c}"/>`,perro:`<ellipse cx="50" cy="84" rx="13" ry="28" fill="#713f12"/><ellipse cx="118" cy="78" rx="13" ry="28" fill="#713f12"/>`,conejo:`<g fill="${c}"><ellipse cx="108" cy="42" rx="34" ry="11" transform="rotate(-20 108 42)"/><ellipse cx="118" cy="56" rx="34" ry="11" transform="rotate(-5 118 56)"/></g>`}[a];
-return `<svg viewBox="0 0 220 150" width="170" class="resp"><ellipse cx="120" cy="95" rx="80" ry="48" fill="${c}"/><circle cx="82" cy="86" r="38" fill="${c}"/>${orejas}<ellipse cx="80" cy="102" rx="20" ry="14" fill="${p}"/><path d="M62 84q8 8 16 0M90 84q8 8 16 0" stroke="#111" stroke-width="3" fill="none"/><path d="M75 96h10l-5 6z" fill="#ec4899"/><path d="M192 98q4 46-70 38q-30-4-36-12" stroke="${c}" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`}
+function enroscado(){const a=S.animal||'gato',c=S.color||BASE[a],p=S.color2||'#fff';const orejas={gato:`<path d="M52 66l-2-32 26 18zM98 54l20-24 4 34z" fill="${c}"/>`,perro:`<ellipse cx="50" cy="84" rx="13" ry="28" fill="${S.color||'#713f12'}"/><ellipse cx="118" cy="78" rx="13" ry="28" fill="${S.color||'#713f12'}"/>`,conejo:`<g fill="${c}"><ellipse cx="108" cy="42" rx="34" ry="11" transform="rotate(-20 108 42)"/><ellipse cx="118" cy="56" rx="34" ry="11" transform="rotate(-5 118 56)"/></g>`}[a];
+return `<svg viewBox="0 0 220 150" width="170" class="resp"><ellipse cx="120" cy="95" rx="80" ry="48" fill="${c}"/><circle cx="82" cy="86" r="38" fill="${c}"/>${orejas}<ellipse cx="80" cy="102" rx="20" ry="14" fill="${p}"/><path d="M62 84q8 8 16 0M90 84q8 8 16 0" stroke="${S.ojos||'#111'}" stroke-width="3" fill="none"/><path d="M75 96h10l-5 6z" fill="${S.det||'#ec4899'}"/><path d="M192 98q4 46-70 38q-30-4-36-12" stroke="${c}" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`}
 function escena(tier){const a=S.animal||'gato',voz={gato:'¡Miau!',perro:'¡Guau!',conejo:'¡Snif, snif!'}[a];let html,txt;
 if(tier==0){html='<svg viewBox="0 0 220 225" role="img" aria-label="Mascota durmiendo bajo un árbol"><rect x="146" y="100" width="38" height="120" rx="6" fill="#a0673f"/><g fill="#22a34a"><circle cx="110" cy="70" r="48"/><circle cx="165" cy="52" r="50"/><circle cx="170" cy="95" r="40"/><circle cx="128" cy="105" r="34"/></g>'+enroscado().replace('width="170" class="resp"','x="0" y="122" width="150" height="102" class="resp2"')+'</svg>';txt=' está durmiendo <span class="sleep-z">Zzz</span>'}
 else if(tier==1){html='<b class="voz2">'+voz+'</b><div class="salto">'+rocky()+'</div>';txt=' te saluda'}
@@ -373,7 +379,7 @@ const fila=()=>el('div','','fila');
 if(talk){speak([w[0]],()=>answer(w[0]),()=>done,'en-US')}
 else if(elegir){mix([w,...mix(ALL.filter(x=>norm(x[1])!=norm(w[1]))).slice(0,3)]).forEach(o=>{const v=es?o[0]:o[1];btn(v,()=>answer(v),'op')})}
 else{const inp=el('input','');inp.placeholder='Tu respuesta';inp.autocapitalize='off';inp.onkeydown=e=>{if(e.key=='Enter'&&inp.value.trim())answer(inp.value)};inp.oninput=()=>{if(clean(inp.value)&&ans.split(',').some(a=>clean(a)==clean(inp.value)))answer(ans)};btn('Comprobar',()=>{if(inp.value.trim())answer(inp.value)},'p')}
-const f=fila();f.append(btn('🔊 Escuchar',()=>say(talk||!es?w[0]:w[1],.85,talk||!es?'en-US':'es-US')));
+const f=fila();f.append(btn('🔊 Escuchar',()=>say(talk||!es?w[0]:w[1],.85,talk||!es?'en-US':'es-MX')));
 if(talk)f.append(btn('🤐 No puedo hablar (10 min)',()=>{if(done)return;pausar('voz');next()}));else if(lq)f.append(btn('🔇 No puedo escuchar (10 min)',()=>{if(done)return;pausar('oido');next()}));else f.append(btn('🤷 No me la sé',()=>answer('')));
 if(!libre('voz')||!libre('oido'))btn('🔔 Volver a activar '+[!libre('voz')&&'hablar',!libre('oido')&&'escuchar'].filter(Boolean).join(' y '),()=>{if(done)return;S.pausa={};save();next()},'ayuda');
 })();
@@ -385,13 +391,19 @@ page('Resultado');el('div',dir=='les'&&good>=7?'⭐'.repeat(n):'💪','c preg');
 if(dir=='les'){el('p',good<7?'Necesitas 7 para superar la lección. ¡Tú puedes!':win?'🎁 ¡Nuevo premio desbloqueado!':'¡Lección superada!','c')}
 cobrar();if(S.cofres>0)btn('🎁 Abrir cofre',cofre,'p');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');if(li&&li.t)btn('Seguir en el camino',()=>li.t=='free'?freeLesson():list(li.t))}}
 const clean=s=>norm(s).replace(/[^a-z ]/g,'');
-function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari.';let b,m,rec=null;
-b=btn('🎤 Toca y habla',()=>{if(isDone())return;if(rec){rec.stop();return}if(!R){m.textContent=off;return}const r=new R();let oido='',listo=false,error='',reloj;r.lang=lang;r.maxAlternatives=5;r.interimResults=true;r.continuous=true;
-const fin=()=>{clearTimeout(reloj);rec=null;b.textContent='🎤 Toca y habla';b.classList.remove('oyendo')};
-r.onresult=e=>{if(listo||!m.isConnected||isDone())return;for(const res of Array.from(e.results))for(const a of Array.from(res)){const t=a.transcript.trim();oido=oido||t;m.textContent='👂 '+t;if(target.some(g=>near(t,g)||clean(t).replace(/ /g,'')==clean(g).replace(/ /g,''))){listo=true;r.stop();fin();m.textContent='✅ Te escuché';ok(m);return}}};
+function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari.',T='🎤 Mantén presionado para hablar';let b,m,rec=null,t0=0;
+const hit=t=>target.some(g=>near(t,g)||clean(t).replace(/ /g,'')==clean(g).replace(/ /g,''));
+const empezar=()=>{if(isDone()||rec)return;if(!R){m.textContent=off;return}const r=new R();let oido='',bien=false,error='',reloj;r.lang=lang;r.maxAlternatives=5;r.interimResults=true;r.continuous=true;
+r.onresult=e=>{if(!m.isConnected)return;for(const res of Array.from(e.results))for(const a of Array.from(res)){const t=a.transcript.trim();if(!t)continue;oido=t;if(hit(t))bien=true}if(oido)m.textContent='👂 '+oido};
 r.onerror=e=>{error=/not-allowed|service|audio-capture/.test(e.error)?off:''};
-r.onend=()=>{fin();if(!listo)m.textContent=error||(oido?`Escuché “${oido}”. Habla claro, cerca del micrófono, e inténtalo otra vez.`:'No te escuché. Toca, espera un segundo y habla más fuerte.')};
-try{window.speechSynthesis&&speechSynthesis.cancel();r.start();rec=r;b.textContent='🔴 Te escucho… habla ahora';b.classList.add('oyendo');m.textContent='';reloj=setTimeout(()=>r.stop(),8000)}catch(e){m.textContent=off}},'p mic');m=el('p','','m preg2')}
+r.onend=()=>{if(r.ya)return;r.ya=1;clearTimeout(reloj);const corto=Date.now()-t0<500;rec=null;b.textContent=T;b.classList.remove('oyendo');if(!m.isConnected||isDone())return;if(bien){m.textContent='✅ Te escuché';ok(m)}else m.textContent=error||(oido?`Escuché “${oido}”. Mantén presionado, habla claro e inténtalo otra vez.`:corto?'Mantén presionado el botón mientras hablas y suéltalo al terminar.':'No te escuché. Mantén presionado y habla más fuerte.')};
+try{window.speechSynthesis&&speechSynthesis.cancel();t0=Date.now();r.start();rec=r;b.textContent='🔴 Grabando… suelta al terminar';b.classList.add('oyendo');m.textContent='';reloj=setTimeout(soltar,15000)}catch(e){m.textContent=off}};
+const soltar=()=>{const r=rec;if(r&&!r.fin){r.fin=1;try{r.stop()}catch(e){}}};
+b=btn(T,()=>{},'p mic');
+b.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}empezar()};
+b.onpointerup=b.onpointercancel=b.onlostpointercapture=soltar;b.oncontextmenu=e=>e.preventDefault();
+b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();empezar()}};b.onkeyup=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();soltar()}};b.onblur=soltar;
+m=el('p','','m preg2')}
 const HOM=[['red','read'],['see','sea','c'],['two','too','to'],['son','sun'],['hear','here'],['right','write'],['for','four'],['know','no'],['there','their'],['i','eye'],['new','knew'],['which','witch']];
 function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!=b[j-1]));d=t}}return r[b.length]}
 function near(heard,goal){const t=clean(heard).trim(),g=clean(goal).trim();if(!t||!g)return false;
