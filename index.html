@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inglés Fácil: palabras y adjetivos</title>
-<meta name="claude:search" content="App en español para aprender inglés desde cero con 200 palabras y expresiones organizadas en 20 temas, y 200 adjetivos. Incluye audio, lecciones de 15 ejercicios, práctica de traducción, evaluaciones y progreso. Diseño azul y blanco para teléfono.">
+<meta name="claude:search" content="App en español para aprender inglés desde cero con 200 palabras y expresiones organizadas en 20 temas, y 110 adjetivos (200 en el Modo libre). Incluye audio, lecciones de 15 ejercicios, práctica de traducción, evaluaciones y progreso. Diseño azul y blanco para teléfono.">
 <style>
 :root{--bg:#eef4ff;--card:#fff;--ink:#0b2559;--mut:#4a5f8a;--blue:#1256d6;--on:#fff;--ok:#0a7a45;--no:#b3261e;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08132b;--card:#11224a;--ink:#eaf1ff;--mut:#a9bbe0;--blue:#6ea2ff;--on:#06122c;--ok:#59d696;--no:#ff9c94;color-scheme:dark}}
@@ -224,7 +224,7 @@ const META=5;
 const hechas=()=>((S.w||{})[wk(0)]||[]).length;
 function guide(n){n=typeof n=='number'?n:0;const P=[
 ['👋','¡Hola!','Aquí aprendes inglés desde cero, jugando con tu mascota.','#2563eb'],
-['📚','¿Qué aprender?','⭐ 100 palabras esenciales, 📚 Vocabulario general y 🎨 Adjetivos. El 🔓 Modo libre los mezcla desde el nivel 4.','#1d4ed8'],
+['📚','¿Qué aprender?','⭐ 100 palabras esenciales, 📚 Vocabulario general y 🎨 110 Adjetivos. El 🔓 Modo libre, desde el nivel 4, mezcla todo e incluye 200 adjetivos.','#1d4ed8'],
 ['🗺️','Sigue el camino','Cada tema tiene 📖 Aprender, 💪 Practicar y 🏆 Desafío. Acierta 7 de 10 para avanzar.','#15803d'],
 ['🧩','Juega de varias formas','Elige, escribe, escucha, habla y arma frases. Si no puedes hablar o escuchar, puedes pausarlo 10 minutos.','#0e7490'],
 ['🐾','Tu mascota','Te ayuda una vez al día. Arriba están la 🛍️ Tienda, el 🚪 Armario y tu contador de premios.','#c2410c'],
@@ -258,9 +258,20 @@ const DIS={Mascotas:'',Estrellas:'⭐',Corazones:'💙',Huellas:'🐾',Burbujas:
 const barra=(v,max)=>{const p=el('progress','');p.max=max;p.value=v};
 function lista(l){page(l.nom);el('h2','Palabras de esta lección');words(l.w);btn('Empezar a estudiar',()=>learn(l,0),'p')}
 const FR='I love my friend=Amo a mi amigo;I need help now=Necesito ayuda ahora;I like this place=Me gusta este lugar;Where is it=Dónde está;I want water please=Quiero agua por favor;My house is big=Mi casa es grande;The dog is happy=El perro está feliz;The cat is very small=El gato es muy pequeño;I have to work today=Tengo que trabajar hoy;The sky is blue=El cielo es azul;I can see the sea=Puedo ver el mar;She is my sister=Ella es mi hermana;The teacher is kind=El profesor es amable;I know why=Sé por qué;Maybe tomorrow=Quizás mañana;We always learn English=Siempre aprendemos inglés;The book is interesting=El libro es interesante;Happy new year my friend=Feliz año nuevo mi amigo'.split(';').map(x=>x.split('='));
+const SUST='house|casa|f,dog|perro|m,cat|gato|m,book|libro|m,car|auto|m,table|mesa|f,chair|silla|f,door|puerta|f,window|ventana|f,room|habitación|f,school|escuela|f,city|ciudad|f,street|calle|f,park|parque|m,phone|teléfono|m,computer|computador|m,key|llave|f,bed|cama|f,tree|árbol|m,flower|flor|f,store|tienda|f,train|tren|m,teacher|profesor|m,friend|amigo|m'.split(',').map(x=>x.split('|'));
+const ADJ='big|grande|grande|es,small|pequeño|pequeña|es,new|nuevo|nueva|es,old|viejo|vieja|es,red|rojo|roja|es,blue|azul|azul|es,white|blanco|blanca|es,black|negro|negra|es,pretty|bonito|bonita|es,expensive|caro|cara|es,cheap|barato|barata|es,long|largo|larga|es,clean|limpio|limpia|está,dirty|sucio|sucia|está,open|abierto|abierta|está,closed|cerrado|cerrada|está'.split(',').map(x=>x.split('|'));
+const VERB='eat|comer,drink|beber,sleep|dormir,run|correr,walk|caminar,read|leer,write|escribir,speak|hablar,listen|escuchar,learn|aprender,work|trabajar,dance|bailar'.split(',').map(x=>x.split('|'));
+const COSAS=['house','dog','cat','book','car','table','chair','phone','computer','key','bed','tree','flower','friend'];
+function generar(k){const sabe=l=>l.filter(x=>k.includes(x[0])),N=sabe(SUST),A=sabe(ADJ),V=sabe(VERB);if(!N.length&&!A.length&&!V.length)return[];
+const uno=(l,todo)=>mix(l.length?l:todo)[0],out=[];
+if(N.length||A.length){const [n,es,g]=uno(N,SUST),[a,m,f,v]=uno(A,ADJ),el_=g=='f'?'La':'El',mi=es,ad=g=='f'?f:m,est=['door','window','store','school','park'].includes(n)||v=='es';
+if(est&&!(v=='está'&&['friend','teacher','dog','cat'].includes(n)&&['open','closed'].includes(a))&&!(['open','closed'].includes(a)&&!['door','window','store','school','park','book'].includes(n))){out.push([`The ${n} is ${a}`,`${el_} ${es} ${v} ${ad}`],[`My ${n} is not ${a}`,`Mi ${mi} no ${v} ${ad}`],[`Is the ${n} ${a}`,`¿${v[0].toUpperCase()+v.slice(1)} ${ad} ${el_.toLowerCase()} ${es}?`])}}
+if(N.length){const [n,es,g]=uno(N,SUST),el_=g=='f'?'la':'el',un=g=='f'?'una':'un',persona=['friend','teacher'].includes(n);out.push([`Where is the ${n}`,`¿Dónde está ${el_} ${es}?`]);if(COSAS.includes(n))out.push([`I have a ${n}`,`Yo tengo ${persona?'un':un} ${es}`],[`I see a ${n}`,`Yo veo ${persona?'a un':un} ${es}`])}
+if(V.length){const [v,es]=uno(V,VERB);out.push([`I want to ${v}`,`Yo quiero ${es}`],[`I can ${v}`,`Yo puedo ${es}`],[`I have to ${v} today`,`Tengo que ${es} hoy`],[`Do you like to ${v}`,`¿Te gusta ${es}?`])}
+return out}
 function frases(){const k=Object.keys(S.ok),av=FR.filter(([en])=>k.some(w=>w.length>1&&(' '+en.toLowerCase()+' ').includes(' '+w.toLowerCase()+' ')));
-if(!av.length){page('Armar frases');el('p','Primero aprende algunas palabras en las lecciones. Las frases se desbloquean con las palabras que aciertes.','c');return}
-const [en,es]=mix(av)[0];page('Armar frases');el('p','Toca las palabras en orden:','m');el('div',es,'c preg2');const out=el('div','…','c preg2'),box=el('div','','fichas'),msg=el('p','','c preg2');let pick=[];
+const nuevas=generar(k);if(!av.length&&!nuevas.length){page('Armar frases');el('p','Primero aprende algunas palabras en las lecciones. Las frases se desbloquean con las palabras que aciertes.','c');return}
+let cand=nuevas.length&&(Math.random()<.8||!av.length)?nuevas:av;const otras=cand.filter(x=>x[0]!=frases.ultima);const [en,es]=mix(otras.length?otras:cand)[0];frases.ultima=en;page('Armar frases');el('p','Toca las palabras en orden:','m');el('div',es,'c preg2');const out=el('div','…','c preg2'),box=el('div','','fichas'),msg=el('p','','c preg2');let pick=[];
 mix(en.split(' ')).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{b.disabled=true;pick.push(t);out.textContent=pick.join(' ');if(pick.length<en.split(' ').length)return;const ok=pick.join(' ')==en;msg.textContent=ok?'✅ ¡Muy bien! +10':'❌ Es: '+en;if(ok){addPoints(10)}say(en)};box.append(b)});
 btn('↩️ Borrar',frases);btn('Otra frase',frases,'p')}
 function fichas(en,fin){const t=en.replace(/[¡!¿?.,]/g,'').split(' ');el('p','Toca para poner una palabra. Toca de nuevo arriba para quitarla.','m');const linea=el('div','','linea'),banco=el('div','','fichas');let pick=[],listo=false,ver;
@@ -338,7 +349,7 @@ const perno=(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#ffe14a" stroke="${
 const pata=(x,on)=>`<g transform="translate(${x} 982)"><ellipse rx="95" ry="80" fill="${on?G:'#cbd5e1'}" stroke="${O}" stroke-width="10"/><g fill="${on?'#5a1e00':'#64748b'}"><ellipse cx="-52" cy="-10" rx="15" ry="20"/><ellipse cx="-20" cy="-40" rx="16" ry="22"/><ellipse cx="20" cy="-40" rx="16" ry="22"/><ellipse cx="52" cy="-10" rx="15" ry="20"/><path d="M-44 42q8-52 44-50q36-2 44 50q-12 22-44 8q-32 14-44-8z"/></g></g>`;
 return `<svg viewBox="60 70 1200 1010" role="img" aria-label="Cofre, quedan ${quedan} mejoras"><g stroke="${O}" stroke-width="10" stroke-linejoin="round"><path d="M110 370Q160 130 340 120Q660 75 980 120Q1160 130 1205 370L1180 800H135Z" fill="${madera}"/><path d="M305 182H1005M278 272H1035M255 548H1062M258 656H1060" fill="none"/><path d="M95 365Q135 130 330 102L355 112Q270 230 250 365ZM1220 365Q1180 130 985 102L955 112Q1045 230 1055 365ZM105 465H255L265 790H135ZM1205 465H1065L1048 790H1180Z" fill="${G}"/><rect x="78" y="362" width="1158" height="102" rx="18" fill="${G}"/><rect x="118" y="788" width="1076" height="94" rx="18" fill="${G}"/><path d="M590 325H722L780 370V485L708 548H605L535 468V370Z" fill="${G}"/></g><path d="M627 500l13-70q-22-12-22-33a37 37 0 1 1 74 0q0 21-22 33l18 70z" fill="${O}"/>${[[188,280],[162,416],[180,545],[198,730],[204,836],[1120,280],[1148,416],[1136,545],[1115,730],[1107,836],[655,836]].map(p=>perno(...p)).join('')}${[240,654,1070].map((x,i)=>pata(x,i>=3-quedan)).join('')}</svg>`}
 function cofre(){cobrar();page('Cofres');if(!S.cofres&&!S.abriendo){el('p','No tienes cofres. Completa un tema nuevo o llega a un nivel múltiplo de 10 para ganar uno.','c');return}
-const a=S.abriendo=S.abriendo||{r:0,t:0};save();el('p',`Te quedan ${S.cofres} cofres`,'m');
+const a=S.abriendo=S.abriendo||{r:S.raros>0?(S.raros--,1):0,t:0};save();el('p',`Te quedan ${S.cofres} cofres`,'m');
 const b=el('button','','cofre arca',()=>{a.t++;if(a.t<4){a.sube=a.r<3&&Math.random()<[.6,.45,.3][a.r];if(a.sube)a.r++;save();return cofre()}const r=a.r;delete S.abriendo;S.cofres--;const g=premio(r);save();page('¡Cofre '+RAR[r][0]+'!');el('div',g,'c preg').style.borderColor=RAR[r][1];el('div','','c vitrina').innerHTML=rocky();if(S.cofres)btn('Abrir otro cofre',cofre,'p')});
 b.innerHTML=arca(['#d2660c','#2563eb','#9333ea','#dc2626'][a.r],3-a.t)+`<strong>${RAR[a.r][0]}</strong><small>${a.t<3?`Toca para mejorar · quedan ${3-a.t} mejoras`:'¡Toca para abrir!'}</small>`;
 if(a.t){const luz=['#d2660c','#2563eb','#9333ea','#dc2626'][a.r];b.style.setProperty('--luz',luz);b.className+=a.sube?' subio':' toque';
@@ -392,7 +403,7 @@ fila('despensa',[nombrar(btn('🛍️',()=>shop()),'Tienda'),nombrar(btn('🚪',
 btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');
 if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');
 if(lanzActivo())btn('🚀 ¡Evento de lanzamiento! Premios por 7 días',lanzamiento,'lanz');el('h2','Aprender');btn('⭐ 100 palabras esenciales',()=>list('e'),'p');btn('📚 Vocabulario general',()=>list('p'),'p');btn('🎨 Adjetivos',()=>list('a'),'p');btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');
-el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank)]);
+if(esEder())btn('👑 Lanzar cofre raro para todos',lanzarCofre,'lanz');el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank)]);
 ligaSync().catch(()=>{});sync().catch(()=>{});
 btn('🎉 Eventos',events,'ev');
 const m=el('div','','menu');m.hidden=true;
@@ -400,7 +411,7 @@ const m=el('div','','menu');m.hidden=true;
 fila('dock',[['😕',hard,'Las que no me sé'],['🧩',frases,'Armar frases'],['🔁',review,'Repasar'],['🔊',listen,'Pronunciación'],['🔑',cuenta,'Mi cuenta'],['⋮',()=>{m.hidden=!m.hidden},'Más opciones']].map(([i,f,n])=>nombrar(btn(i,f),n)))}
 let ultima='p';
 function list(t){ultima=t;const es=t==='e';if(es)t='p';
-const topics=L.filter(l=>l.t===t).slice(0,es?10:undefined),total=topics.reduce((n,l)=>n+l.w.length,0),parts=PARTS.filter(l=>topics.some(x=>x.nom===l.topic));
+const topics=L.filter(l=>l.t===t).slice(0,es?10:t==='a'?11:undefined),total=topics.reduce((n,l)=>n+l.w.length,0),parts=PARTS.filter(l=>topics.some(x=>x.nom===l.topic));
 page(es?'100 palabras esenciales':t==='p'?'Vocabulario general':t==='a'?'Adjetivos':'Lecciones');
 el('p',`${topics.length} temas · ${parts.length} lecciones · ${total} ${t==='p'?'palabras':'adjetivos'} · 10 preguntas por lección`,'c preg2');
 const k=topics.flatMap(l=>l.w),nm=t==='p'?'palabras':'adjetivos';
@@ -435,15 +446,21 @@ const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]|\(.*\)/g,'').trim();
 const libre=k=>Date.now()>=((S.pausa||{})[k]||0);
 const pausar=k=>{S.pausa=S.pausa||{};S.pausa[k]=Date.now()+6e5;save()};
+// Cofre raro para todos (solo eder_ puede lanzarlo; la clave la comprueba Supabase)
+const esEder=()=>S.usuario==='eder_';
+let ultimoRegalo=0,revisado=0;
+async function lanzarCofre(){const clave=prompt('Clave secreta para lanzar el cofre:');if(!clave)return;try{await rpc('if_regalo_crear',{p_clave:clave});revisado=0;alert('🎁 ¡Cofre raro lanzado! Le aparecerá a cada jugador dentro de una lección durante 24 horas.')}catch(e){alert(e.message)}}
+function regaloMundial(){const hueco=el('div','','');const poner=()=>{if(!hueco.isConnected||!ultimoRegalo||ultimoRegalo<=(S.regaloGlobal||0))return;const b=document.createElement('button');b.className='lanz';b.textContent='🎁 ¡Cofre raro para todos! Toca para guardarlo';b.onclick=()=>{if(ultimoRegalo<=(S.regaloGlobal||0))return;S.regaloGlobal=ultimoRegalo;cobrar();S.cofres++;S.raros=(S.raros||0)+1;save();b.textContent='✅ Guardado en Mis cofres';b.disabled=true};hueco.append(b)};
+if(Date.now()-revisado<20000)return poner();revisado=Date.now();rpc('if_regalo_ver',{}).then(id=>{ultimoRegalo=id||0;poner()}).catch(()=>{})}
 function quiz(words,dir,name,isEval){const li=PARTS.find(l=>l.nom==name)||L.find(l=>l.nom==name),same=li?PARTS.filter(l=>l.t==li.t):[],tier=dir=='les'&&li?(li.t=='free'?Math.floor((li.part-1)/2):(li.part||1)-1):1;
 let pool=mix(FR.concat(li&&li.ex?[li.ex]:[]).filter(([en])=>words.some(w=>(' '+clean(en)+' ').includes(' '+clean(w[0])+' '))));if(!pool.length)pool=mix(FR);let q=mix(words).slice(0,10);let i=0,good=0,noMic=false;
 (function next(){if(i==q.length)return fin();
 const k=dir=='les'?[['elige','oye','habla','elige','frase'],['escribe','elige','habla','frase','oye'],['escribe','oye','habla','frase','escribe']][tier][i%5]:'';
-if(k=='frase'){const [en,sp]=pool[Math.floor(i/5)%pool.length];page(name);barra(i,q.length);el('p','🧩 Arma la frase en inglés','m');el('div',sp,'c preg2');let hecho=false;
+if(k=='frase'){const [en,sp]=pool[Math.floor(i/5)%pool.length];page(name);barra(i,q.length);regaloMundial();el('p','🧩 Arma la frase en inglés','m');el('div',sp,'c preg2');let hecho=false;
 const cerrar=ok=>{if(hecho)return;hecho=true;if(ok){good++;addPoints(10)}const m=el('p',ok?'✅ ¡Muy bien!':'❌ Es: '+en,'c preg2');m.style.color=ok?'var(--ok)':'var(--no)';m.scrollIntoView({block:'center'});setTimeout(()=>{if(m.isConnected){i++;next()}},ok?1200:3000)};
 fichas(en,cerrar);btn('↩️ Borrar',()=>{if(!hecho)next()});btn('🤷 No me la sé',()=>cerrar(false));return}
 const w=q[i],talk=k=='habla'&&libre('voz'),lq=k=='oye'&&libre('oido'),es=!lq&&(talk||dir=='es'||(dir!='en'&&i%2==0)),ans=es?w[0]:w[1],elegir=isEval||k=='elige'||(k=='habla'&&!talk);
-page(name);barra(i,q.length);el('p',talk?'🎤 Di esta palabra':lq?'👂 ¿Qué significa lo que oyes?':elegir?'Elige la respuesta':es?'Escríbelo en inglés':'Escríbelo en español','m');
+page(name);barra(i,q.length);regaloMundial();el('p',talk?'🎤 Di esta palabra':lq?'👂 ¿Qué significa lo que oyes?':elegir?'Elige la respuesta':es?'Escríbelo en inglés':'Escríbelo en español','m');
 el('div',lq?'🔊':talk?w[0]:es?w[1]:w[0],'c preg');if(lq)say(w[0]);
 let done=false;const answer=v=>{if(done)return;done=true;
 const ok=ans.split(',').concat(ans).some(a=>norm(v)==norm(a))||ALL.some(x=>es?x[1]==w[1]&&norm(x[0])==norm(v):x[0]==w[0]&&norm(x[1])==norm(v));
@@ -511,14 +528,14 @@ el('p',`${k.length} palabras. Cada una sale de la lista al acertarla ${METAN} ve
 for(let i=0;i<k.length;i+=10){const g=k.slice(i,i+10);btn(`📘 Repaso ${i/10+1} · ${g.length} preguntas`,()=>quiz(g,'mix','No me las sé'),'p')}
 k.forEach(w=>{const n=S.aciertos[w[0]]||0;const c=el('button','','c',()=>say(w[0]));c.innerHTML=`🔊 <b>${w[0]}</b>: ${w[1]}<br><small>${n} de ${METAN} aciertos</small><progress max="${METAN}" value="${n}"></progress>`})}
 function practice(){page('Practicar');btn('Español → inglés',()=>quiz(ALL,'es','Español → inglés'),'p');btn('Inglés → español',()=>quiz(ALL,'en','Inglés → español'),'p')}
-function evals(){page('Mis evaluaciones');[['p','Evaluación de vocabulario general'],['a','Evaluación de adjetivos']].forEach(([t,n])=>btn(n,()=>quiz(L.filter(l=>l.t==t).flatMap(l=>l.w),'mix',n,true),'p'));
+function evals(){page('Mis evaluaciones');[['p','Evaluación de vocabulario general'],['a','Evaluación de adjetivos']].forEach(([t,n])=>btn(n,()=>quiz(L.filter(l=>l.t==t).slice(0,t=='a'?11:undefined).flatMap(l=>l.w),'mix',n,true),'p'));
 el('h2','Resultados anteriores');if(!S.ev.length)el('p','Haz tu primera evaluación para ver tu nota aquí.','m');S.ev.slice(-10).reverse().forEach(e=>el('p',`${e[0]}: ${e[1]}, ${e[2]}%`,'c'))}
 function words(arr){arr.forEach(w=>btn(`🔊 ${w[0]}: ${w[1]} (${w[2]})`,()=>say(w[0])))}
 function listen(){page('Pronunciación');const s=el('input','');s.placeholder='Buscar en inglés o español';const box=el('div','');
 const draw=()=>{box.innerHTML='';ALL.filter(w=>norm(w[0]+' '+w[1]).includes(norm(s.value))).forEach(w=>{const b=document.createElement('button');b.textContent=`🔊 ${w[0]}: ${w[1]} (${w[2]})`;b.onclick=()=>say(w[0]);box.append(b)})};s.oninput=draw;draw()}
 function review(){page('Repaso');const k=ALL.filter(w=>S.ok[w[0]]);if(!k.length){el('p','Aún no hay palabras aprendidas. Responde bien en una práctica y aparecerán aquí.','c');return}btn('Ponerme a prueba',()=>quiz(k,'mix','Repaso'),'p');words(k)}
 function progress(){page('Mi progreso');el('p',S.pts+' puntos','c w');
-for(const[t,n]of[['p','Vocabulario general'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
+for(const[t,n]of[['p','Vocabulario general'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).slice(0,t=='a'?11:undefined).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
 let siesta;const despertar=()=>{document.body.classList.remove('dorm');clearTimeout(siesta);siesta=setTimeout(()=>document.body.classList.add('dorm'),30000)};['pointerdown','keydown','input','scroll'].forEach(e=>addEventListener(e,despertar,true));despertar();
 // PEGA AQUÍ los datos de tu proyecto de Supabase
 const SUPA_URL='https://xapicyjdrlbqlnemkvoi.supabase.co', SUPA_KEY='sb_publishable_TmxiXk9LXzff073bCgYzyA_RP_yieI6';
