@@ -344,7 +344,7 @@ const LEG=[['buceo','🤿','Cíclope',0,'cara'],['dragon','🐉','Dragoncito',0,
 const RAR=[['Común','#64748b','📦'],['Raro','#2563eb','🎁'],['Épico','#9333ea','🔮'],['Legendario','#d97706','👑']];
 function cobrar(){if(S.usuario==='eder_'&&!(S.comprados||[]).includes('buceo')){S.comprados=(S.comprados||[]).concat('buceo');save()}if(S.cofres===undefined)S.cofres=Object.keys(S.rewarded||{}).length;if(S.cofreDia!==chile().dia){S.cofreDia=chile().dia;S.cofres++;save()}const n=1+Math.floor(S.pts/100);if(S.nivelPagado===undefined)S.nivelPagado=n;
 while(S.nivelPagado<n){S.nivelPagado++;S.treats=(S.treats||0)+(S.nivelPagado%10==0?10:2);if(S.nivelPagado%10==0)S.cofres++;if(S.nivelPagado%20==0)S.comidas=(S.comidas||0)+1}save()}
-function premio(r){const dar=x=>{S.comprados=S.comprados||[];S.puesto=S.puesto||{};S.comprados.push(x[0]);S.puesto[x[4]]=x[0];return x[1]+' '+x[2]};
+function premio(r){const dar=x=>{S.comprados=S.comprados||[];S.puesto=S.puesto||{};S.comprados.push(x[0]);return x[1]+' '+x[2]};
 const falta=l=>mix(l.filter(x=>!(S.comprados||[]).includes(x[0])))[0],premios=t=>{S.treats=(S.treats||0)+t;return t+' '+rewardName().name};
 S.pts+=[0,30,60,100][r];if(r<2)return premios([2,5][r]);const x=falta(r==3?LEG:CAT);return x?dar(x):premios(r==3?20:10)}
 function arca(madera,quedan){const O='#3d1400',G='#ffcf06';
@@ -384,15 +384,15 @@ const calidad=c=>!c?['Exclusivo','q4']:c<=3?['Común','q1']:c<=6?['Raro','q2']:c
 function probar(vis,x){const old=S.puesto;S.puesto={...old,[x[4]]:x[0]};vis.innerHTML=rocky();S.puesto=old}
 function tarjeta(x,pie,cont,f){const [q,cls]=calidad(x[3]);const b=el('button','','art '+cls+(S.puesto[x[4]]==x[0]?' puesto':''),f);b.innerHTML=`<em>${q}</em><span>${dibujo(x)}</span><strong>${x[2]}</strong><small>${pie}</small>`;cont.append(b)}
 function shop(tipo){cobrar();tipo=TIPOS[tipo]?tipo:'cab';page('Tienda de '+(S.pet||'tu mascota'));const r=rewardName(),hoy=chile().dia;S.comprados=S.comprados||[];S.puesto=S.puesto||{};
-const esc=el('div','','probador'),vis=document.createElement('div'),info=document.createElement('p'),acc=document.createElement('button');vis.innerHTML=rocky();info.textContent='Toca un accesorio para probarlo';acc.className='p';acc.hidden=true;esc.append(vis,info,acc);
+const esc=el('div','','probador'),vis=document.createElement('div'),info=document.createElement('p'),acc=document.createElement('button');vis.innerHTML=rocky();info.textContent='Toca un accesorio para probarlo';acc.className='p';acc.hidden=true;esc.append(vis,info,acc);const reg=document.createElement('button');reg.textContent='🎁 Regalar';reg.hidden=true;esc.append(reg);
 el('p',`${r.icon} Tienes ${S.treats||0} ${r.name}`,'saldazo');
 const reloj=el('p','','m');const tic=()=>{const s=chile();if(s.dia!=hoy){shop(tipo);return false}reloj.textContent=`⏳ Cambia en ${Math.floor(s.resta/3600)} h ${Math.floor(s.resta/60)%60} min`;return true};tic();const t=setInterval(()=>{if(!reloj.isConnected||!tic())clearInterval(t)},30000);
 const todos=CAT.concat(LEG),rar=x=>!x[3]||x[3]>9?3:x[3]<=3?0:x[3]<=6?1:2;
 const delDia=(q,n,d=hoy)=>{const l=todos.filter(x=>rar(x)==q&&x[5]);return Array.from({length:Math.min(n,l.length)},(_,i)=>l[(d*n+i)%l.length])};
 const comunes=delDia(0,4),raros=delDia(1,3),epicos=delDia(2,2),leg=hoy%2?[]:delDia(3,1,hoy/2);
 const oferta=raros[0]||comunes[0],precio=x=>{const p=[10,25,40,100][rar(x)];return x[0]==oferta[0]?Math.ceil(p/2):p};
-const elegir=x=>{probar(vis,x);const mio=S.comprados.includes(x[0]),puesto=S.puesto[x[4]]==x[0],c=precio(x),falta=c-(S.treats||0);info.textContent=(x[5]?'':x[1]+' ')+x[2];acc.hidden=false;acc.disabled=!mio&&falta>0;acc.textContent=puesto?'Quitar':mio?'Ponérselo':falta>0?`Te faltan ${falta} ${r.icon}`:`Comprar por ${c} ${r.icon}`;
-acc.onclick=()=>{if(!mio){if(falta>0)return;S.treats-=c;S.comprados.push(x[0]);S.puesto[x[4]]=x[0]}else if(puesto)delete S.puesto[x[4]];else S.puesto[x[4]]=x[0];save();shop(tipo)}};
+const elegir=x=>{probar(vis,x);const mio=S.comprados.includes(x[0]),puesto=S.puesto[x[4]]==x[0],c=precio(x),falta=c-(S.treats||0);info.textContent=(x[5]?'':x[1]+' ')+x[2];acc.hidden=false;reg.hidden=false;reg.onclick=()=>regalarTienda(x,precio(x));acc.disabled=!mio&&falta>0;acc.textContent=puesto?'Quitar':mio?'Ponérselo':falta>0?`Te faltan ${falta} ${r.icon}`:`Comprar por ${c} ${r.icon}`;
+acc.onclick=()=>{if(!mio){if(falta>0)return;S.treats-=c;S.comprados.push(x[0]);save();return comprado(x,tipo)}else if(puesto)delete S.puesto[x[4]];else S.puesto[x[4]]=x[0];save();shop(tipo)}};
 const pie=x=>S.comprados.includes(x[0])?'✅ Ya es tuyo':`${r.icon} ${precio(x)}`;
 el('h2','🔥 Oferta del día: mitad de precio');tarjeta(oferta,pie(oferta),el('div','','vitrinas uno'),()=>elegir(oferta));
 for(const [t,l] of [['Comunes · 10',comunes],['Raros · 25',raros],['Épicos · 40',epicos],['👑 Legendario · 100',leg]]){el('h2',t);if(!l.length){el('p','El legendario vuelve mañana.','m');continue}const g=el('div','','vitrinas');l.forEach(x=>tarjeta(x,pie(x),g,()=>{elegir(x);scrollTo(0,0)}))}
@@ -785,5 +785,20 @@ S.comprados=S.comprados||[];S.regalados=S.regalados||[];S.guardado=S.guardado||{
 if(p&&!has(p))S.guardado[id]=1;
 if(!S.regalados.includes(id))S.regalados.push(id)});
 S.premiosEder=1;save()};
+// Botón de regalar directo en Amigos
+const amigosBase=amigos;amigos=function(){amigosBase();if(S.token)btn('🎁 Regalar a un amigo',elegirAmigo,'p')};
+function elegirAmigo(){page('Regalar a un amigo');btn('‹ Amigos',amigos);const c=el('p','Cargando…','m');
+rpc('if_amigos',{p_token:S.token}).then(l=>{if(!c.isConnected)return;c.remove();if(!l.length)el('p','Primero agrega un amigo y espera que acepte la solicitud.','c');l.forEach(a=>btn('🎁 '+a.nombre,()=>regalarA(a),'p'))}).catch(e=>{c.textContent=e.message})}
+// Regalar desde la tienda
+function regalarTienda(x,c){page('Regalar '+x[2]);btn('‹ Tienda',()=>shop());if(!S.token){el('p','Para regalar primero crea tu usuario en Amigos.','c');btn('👥 Ir a Amigos',amigos,'p');return}
+const r=rewardName();el('p',`Cuesta ${c} ${r.icon} · Tienes ${S.treats||0}`,'c preg2');const m=el('p','Cargando…','m');
+rpc('if_amigos',{p_token:S.token}).then(l=>{if(!m.isConnected)return;m.textContent=l.length?'¿A quién se lo regalas?':'Primero agrega un amigo y espera que acepte.';
+l.forEach(a=>btn('🎁 '+a.nombre,async()=>{cobrar();if((S.treats||0)<c){alert(`Te faltan ${c-(S.treats||0)} ${r.icon}`);return}if(!confirm(`¿Regalar ${x[2]} a ${a.nombre}?`))return;
+S.treats-=c;save();try{await rpc('if_enviar',{p_token:S.token,p_para:a.nombre,p_item:x[0]});alert('🎁 Regalo enviado');shop()}catch(e){S.treats+=c;save();alert(e.message)}},'p'))}).catch(e=>{m.textContent=e.message})}
+// Después de comprar: poner o guardar
+function comprado(x,tipo){page('¡Compra lista!');const v=el('div','','c vitrina'),old=S.puesto||{};S.puesto={...old,[x[4]]:x[0]};v.innerHTML=rocky();S.puesto=old;
+el('p','Compraste: '+x[2],'c preg2');
+btn('✨ Ponérselo',()=>{S.puesto={...old,[x[4]]:x[0]};save();shop(tipo)},'p');
+btn('🚪 Mandar al armario',()=>shop(tipo))}
 start();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
