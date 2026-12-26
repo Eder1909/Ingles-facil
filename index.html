@@ -285,7 +285,7 @@ return out}
 function frases(){const k=Object.keys(S.ok),av=FR.filter(([en])=>k.some(w=>w.length>1&&(' '+en.toLowerCase()+' ').includes(' '+w.toLowerCase()+' ')));
 const nuevas=generar(k);if(!av.length&&!nuevas.length){page('Armar frases');el('p','Primero aprende algunas palabras en las lecciones. Las frases se desbloquean con las palabras que aciertes.','c');return}
 let cand=nuevas.length&&(Math.random()<.8||!av.length)?nuevas:av;const otras=cand.filter(x=>x[0]!=frases.ultima);const [en,es]=mix(otras.length?otras:cand)[0];frases.ultima=en;page('Armar frases');el('p','Toca las palabras en orden:','m');el('div',es,'c preg2');const out=el('div','…','c preg2'),box=el('div','','fichas'),msg=el('p','','c preg2');let pick=[];
-mix(en.split(' ')).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{b.disabled=true;pick.push(t);out.textContent=pick.join(' ');if(pick.length<en.split(' ').length)return;const ok=pick.join(' ')==en;msg.textContent=ok?'✅ ¡Muy bien! +10':'❌ Es: '+en;if(ok){addPoints(10)}say(en)};box.append(b)});
+mix(en.split(' ')).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{b.disabled=true;pick.push(t);out.textContent=pick.join(' ');if(pick.length<en.split(' ').length)return;const ok=pick.join(' ')==en;msg.textContent=ok?'✅ ¡Muy bien! +10':'❌ Es: '+en;if(ok){addPoints(10);suma('fr')}say(en)};box.append(b)});
 btn('↩️ Borrar',frases);btn('Otra frase',frases,'p')}
 function fichas(en,fin){const t=en.replace(/[¡!¿?.,]/g,'').split(' ');el('p','Toca para poner una palabra. Toca de nuevo arriba para quitarla.','m');const linea=el('div','','linea'),banco=el('div','','fichas');let pick=[],listo=false,ver;
 const ficha=(x,f)=>{const b=document.createElement('button');b.textContent=x.w;b.onclick=f;return b};
@@ -434,13 +434,13 @@ const reloj=el('p','','m');const tic=()=>{const s=chile();if(s.dia!=hoy){shop(ti
 const todos=CAT.concat(LEG),rar=x=>!x[3]||x[3]>9?3:x[3]<=3?0:x[3]<=6?1:2;
 const delDia=(q,n,d=hoy)=>{const l=todos.filter(x=>rar(x)==q&&x[5]);return Array.from({length:Math.min(n,l.length)},(_,i)=>l[(d*n+i)%l.length])};
 const comunes=delDia(0,4),raros=delDia(1,3),epicos=delDia(2,2),leg=hoy%2?[]:delDia(3,1,hoy/2);
-const oferta=raros[0]||comunes[0],precio=x=>{const p=[10,25,40,100][rar(x)];return x[0]==oferta[0]?Math.ceil(p/2):p};
+const oferta=raros[0]||comunes[0],precio=x=>{const p=[20,50,80,200][rar(x)];return x[0]==oferta[0]?Math.ceil(p/2):p};
 const elegir=x=>{probar(vis,x);const mio=S.comprados.includes(x[0]),puesto=S.puesto[x[4]]==x[0],c=precio(x),falta=c-(S.treats||0);info.textContent=(x[5]?'':x[1]+' ')+x[2];acc.hidden=false;reg.hidden=false;reg.onclick=()=>regalarTienda(x,precio(x));acc.disabled=!mio&&falta>0;acc.textContent=puesto?'Quitar':mio?'Ponérselo':falta>0?`Te faltan ${falta} ${r.icon}`:`Comprar por ${c} ${r.icon}`;
 acc.onclick=()=>{if(!mio){if(falta>0)return;S.treats-=c;S.comprados.push(x[0]);save();return comprado(x,tipo)}else if(puesto)delete S.puesto[x[4]];else S.puesto[x[4]]=x[0];save();shop(tipo)}};
 const pie=x=>S.comprados.includes(x[0])?'✅ Ya es tuyo':`${r.icon} ${precio(x)}`;
 el('h2','🔥 Oferta del día: mitad de precio');tarjeta(oferta,pie(oferta),el('div','','vitrinas uno'),()=>elegir(oferta));
 for(const [t,l] of [['Comunes · 10',comunes],['Raros · 25',raros],['Épicos · 40',epicos],['👑 Legendario · 100',leg]]){el('h2',t);if(!l.length){el('p','El legendario vuelve mañana.','m');continue}const g=el('div','','vitrinas');l.forEach(x=>tarjeta(x,pie(x),g,()=>{elegir(x);scrollTo(0,0)}))}
-el('h2','🎁 Cofres');el('p','Recibes 1 gratis cada día.','m');if(S.cofreComprado!==hoy)btn(`Comprar 1 cofre por 20 ${r.icon}`,()=>{if((S.treats||0)<20){alert('Te faltan '+(20-(S.treats||0))+' '+r.icon);return}S.treats-=20;S.cofres++;S.cofreComprado=hoy;save();shop(tipo)},'p');
+el('h2','🎁 Cofres');el('p','Recibes 1 gratis cada día.','m');if(S.cofreComprado!==hoy)btn(`Comprar 1 cofre por 40 ${r.icon}`,()=>{if((S.treats||0)<40){alert('Te faltan '+(40-(S.treats||0))+' '+r.icon);return}S.treats-=40;S.cofres++;S.cofreComprado=hoy;save();shop(tipo)},'p');
 btn(`Abrir cofres (${S.cofres||0})`,cofre);
 btn('🚪 Ir a mi armario',armario)}
 function home(){page();app.className='h';cobrar();
@@ -823,14 +823,14 @@ const todas=DIARIAS.every(([k])=>m.cobradas[k]),b=btn(m.cofre?'✅ Cofre del dí
 function sinVidas(seguir){page('Vidas');const n=vidas(),r=rewardName();corazones();
 if(n==0){const p=el('p','','c preg2'),tic=()=>{const s=Math.ceil((S.vuelven-Date.now())/1000);p.textContent=`Vuelven en ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tic();const t=setInterval(()=>{if(!p.isConnected)return clearInterval(t);if(hayVidas()){clearInterval(t);sinVidas(seguir)}else tic()},1000)}
 const comprar=(cuantas,precio)=>btn(`Comprar ${cuantas==1?'1 vida':'las 5 vidas'} por ${precio} ${r.icon}`,()=>{cobrar();if((S.treats||0)<precio){alert(`Te faltan ${precio-(S.treats||0)} ${r.icon}`);return}S.treats-=precio;S.vidas=cuantas==1?Math.min(5,vidas()+1):5;save();sinVidas(seguir)},'p');
-if(n<5){comprar(1,10);comprar(5,40)}
+if(n<5){comprar(1,20);comprar(5,80)}
 if(n==0){el('p','📖 ¡Te quedaste sin vidas! Repasa tus palabras mientras vuelven.','c preg2');btn('😕 Repasar las que no me sé',hard,'p');btn('🔁 Repasar las aprendidas',review)}
 if(n>0&&seguir)btn('▶️ Continuar la lección',seguir,'p')}
 const inicioVidas=home;home=function(){inicioVidas();btn(`❤️ ${vidas()} de 5 vidas`,()=>sinVidas())};
 // Regalar a un amigo
 const verBase=verAmigo;verAmigo=function(a){verBase(a);btn('🎁 Regalarle algo',()=>regalarA(a),'p')};
 function regalarA(a){cobrar();page('Regalo para '+a.nombre);btn('‹ Volver',()=>verAmigo(a));const r=rewardName();el('p',`Tienes ${S.treats||0} ${r.icon}`,'saldazo');
-const g=el('div','','vitrinas');CAT.concat(LEG).forEach(x=>{const c=!x[3]||x[3]>9?100:x[3]<=3?10:x[3]<=6?25:40;tarjeta(x,`${r.icon} ${c}`,g,async()=>{if((S.treats||0)<c){alert(`Te faltan ${c-(S.treats||0)} ${r.icon}`);return}if(!confirm(`¿Regalar ${x[2]} a ${a.nombre} por ${c} ${r.icon}?`))return;
+const g=el('div','','vitrinas');CAT.concat(LEG).forEach(x=>{const c=!x[3]||x[3]>9?200:x[3]<=3?20:x[3]<=6?50:80;tarjeta(x,`${r.icon} ${c}`,g,async()=>{if((S.treats||0)<c){alert(`Te faltan ${c-(S.treats||0)} ${r.icon}`);return}if(!confirm(`¿Regalar ${x[2]} a ${a.nombre} por ${c} ${r.icon}?`))return;
 S.treats-=c;save();try{await rpc('if_enviar',{p_token:S.token,p_para:a.nombre,p_item:x[0]});alert('🎁 Regalo enviado')}catch(e){S.treats+=c;save();alert(e.message)}regalarA(a)})})}
 // Premios para eder_
 const cobrarEder=cobrar;cobrar=function(){cobrarEder();
