@@ -89,6 +89,12 @@ button{font-weight:600;cursor:pointer}.p{background:var(--blue);color:var(--on);
 .mic{font-size:1.4rem;padding:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.mic.oyendo{transform:scale(1.04)}.mic.oyendo{background:#dc2626;border-color:#dc2626;color:#fff}
 .linea{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;align-items:center;justify-content:center;border-bottom:4px dashed var(--blue);padding:10px;margin-bottom:16px;background:var(--card);border-radius:16px}.linea button,.fichas button{width:auto;margin:0;font-size:1.2rem;box-shadow:0 4px 0 #0003}.linea.bien{border:4px solid var(--ok)}.linea.mal{border:4px solid var(--no)}.fichas{justify-content:center;margin-bottom:10px}
 .saldo,.yo{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));height:56px;margin:0;text-align:center}.saldo{right:78px;width:auto;padding:0 14px;border-radius:28px;font-size:1.2rem}.yo{left:14px;width:56px;padding:0;border-radius:50%;font-size:1.7rem}.avatar{width:170px;height:170px;margin:0 auto 10px;border-radius:50%;border:5px solid var(--blue);background:var(--card);overflow:hidden;display:grid;place-items:center}.avatar svg{width:140px;height:auto}
+.despensa{display:flex;gap:8px;margin:6px 0}.despensa button{flex:1;margin:0;text-align:center;padding:12px 4px;font-size:1rem}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rejilla button{margin:0;text-align:center;min-height:74px}
+.dock{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:500px;margin:auto;display:flex;justify-content:space-between;gap:4px;padding:8px;background:var(--card);border:2px solid var(--blue);border-radius:22px;box-shadow:0 4px 14px #0004}
+.dock button{flex:1;min-width:0;height:50px;margin:0;padding:0;text-align:center;font-size:1.5rem;border-radius:14px}.h .menu{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.despensa{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:76px;gap:6px;margin:0}.despensa button{flex:none;width:50px;height:56px;padding:0;border-radius:28px;font-size:1.4rem}.despensa .saldo{position:static;width:auto;min-width:56px;padding:0 10px;font-size:1.1rem;white-space:nowrap}
+.lanz{color:#fff;border:0;text-align:center;font-size:1.2rem;padding:20px;background:linear-gradient(90deg,#7c3aed,#db2777,#ea580c);box-shadow:0 6px 0 #0004}.mision{margin-top:14px}.mision:disabled{opacity:.75;cursor:default}.mision.lista{border:4px solid #f59e0b;box-shadow:0 0 16px #f59e0b}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1256d6">
 </head><body><main id="app"></main>
 <script>
@@ -202,7 +208,7 @@ function choose(){page();el('h1','Elige tu mascota');const n=el('input','');n.pl
 function start(){const u=rd('if_ses',null);u&&Object.hasOwn(users,u)?enter(u):login()}
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
 const wk=k=>day((new Date().getDay()+6)%7+7*k);
-function mark(name){S.w=S.w||{};const a=S.w[wk(0)]=S.w[wk(0)]||[];if(!a.includes(name))a.push(name);if(S.last!=day()){S.racha=S.last==day(1)?(S.racha||0)+1:1;S.last=day()}}
+function mark(name){if(lanzActivo()){S.lanz=S.lanz||[];if(!S.lanz.includes(name))S.lanz.push(name)}S.w=S.w||{};const a=S.w[wk(0)]=S.w[wk(0)]||[];if(!a.includes(name))a.push(name);if(S.last!=day()){S.racha=S.last==day(1)?(S.racha||0)+1:1;S.last=day()}}
 const board=k=>Object.keys(users).map(u=>[u,((rd('if:'+u,{}).w||{})[wk(k)]||[]).length]).sort((a,b)=>b[1]-a[1]);
 const champs=()=>{const b=board(1);return b.filter(x=>x[1]>=META).map(x=>x[0])};
 const isChamp=()=>champs().some(u=>'if:'+u==KEY);
@@ -211,14 +217,16 @@ const META=5;
 const hechas=()=>((S.w||{})[wk(0)]||[]).length;
 function guide(n){n=typeof n=='number'?n:0;const P=[
 ['👋','¡Hola!','Aquí aprendes inglés desde cero, jugando con tu mascota.','#2563eb'],
+['📚','¿Qué aprender?','⭐ 100 palabras esenciales, 📚 Vocabulario general y 🎨 Adjetivos. El 🔓 Modo libre los mezcla desde el nivel 4.','#1d4ed8'],
 ['🗺️','Sigue el camino','Cada tema tiene 📖 Aprender, 💪 Practicar y 🏆 Desafío. Acierta 7 de 10 para avanzar.','#15803d'],
-['🧩','Juega de varias formas','Elige, escribe, escucha, habla y arma frases.','#0e7490'],
-['🤐','Si no puedes','Toca “No puedo hablar” o “No puedo escuchar” y esos ejercicios se pausan 10 minutos.','#475569'],
-['🐾','Tu mascota','Te ayuda una vez al día y usa los accesorios que ganes.','#c2410c'],
-['🛍️','La tienda','Cada lección nueva te da 1 premio para comprar. Hay accesorios nuevos cada día, hora de Chile.','#be185d'],
-['🎁','Cofres','Completa un tema y gana un cofre. Tócalo para mejorarlo: común, raro, épico o legendario.','#7e22ce'],
-['⭐','Niveles y metas',`Cada 100 puntos subes de nivel y ganas 2 premios. En el nivel 4 se abre el Modo libre y cada 10 niveles ganas 10 y una caja 🎁; cada 20, además, comida. Supera ${META} lecciones en la semana y gana el trofeo 🏆.`,'#a16207'],
-['👤','Tu cuenta','En el botón 👤 de abajo ves tu nombre y tu clave. Anótalos: tu perfil solo está en este equipo.','#1e40af']];
+['🧩','Juega de varias formas','Elige, escribe, escucha, habla y arma frases. Si no puedes hablar o escuchar, puedes pausarlo 10 minutos.','#0e7490'],
+['🐾','Tu mascota','Te ayuda una vez al día. Arriba están la 🛍️ Tienda, el 🚪 Armario y tu contador de premios.','#c2410c'],
+['🎁','Premios y niveles','Completa temas para ganar cofres. Cada 100 puntos subes de nivel; cada 10 niveles hay +10 y una caja, y cada 20, además, comida.','#7e22ce'],
+['👇','La barra de abajo','😕 No me las sé (salen tras 20 aciertos) · 🧩 Frases · 🔁 Repasar · 🔊 Pronunciación · 🔑 Mi cuenta · ⋮ Más.','#475569'],
+['👥','Amigos 🌐','Crea un usuario con un apodo y una clave, envía solicitudes y mira sus perfiles. Quien supere más lecciones en la semana gana 1 cofre y 20 premios.','#be185d'],
+['🌍','Liga mundial 🌐','Con tu usuario juntas EXP cada semana y compites para subir: Madera, Plata, Diamante, Esmeralda y Obsidiana.','#0f766e'],
+['☁️','Internet y tu clave','Con usuario de Amigos, tu progreso se guarda en internet y puedes recuperarlo en otro teléfono. Anota ese usuario y esa clave. No compartas datos personales.','#1e40af'],
+['🎯','¡Tu meta!',`Supera ${META} lecciones en la semana para el trofeo 🏆 y revisa los 🎉 Eventos.`,'#a16207']];
 const [ico,t,txt,col]=P[n];page();el('p',P.map((x,i)=>i==n?'●':'○').join(' '),'puntos');
 el('div','','guia').innerHTML=`<span>${ico}</span><h2>${t}</h2><p>${txt}</p>`;app.lastChild&&(app.lastChild.style.background=col);if(n==4)el('div','','c vitrina').innerHTML=rocky();
 btn(n<P.length-1?'Siguiente ➡️':'¡Empezar! 🚀',()=>{if(n<P.length-1)return guide(n+1);S.intro=1;save();home()},'p');if(n)btn('⬅️ Atrás',()=>guide(n-1));if(n<P.length-1)btn('Saltar',()=>{S.intro=1;save();home()})}
@@ -264,7 +272,24 @@ if(tier==0){html='<svg viewBox="0 0 220 225" role="img" aria-label="Mascota durm
 else if(tier==1){html='<b class="voz2">'+voz+'</b><div class="salto">'+rocky()+'</div>';txt=' te saluda'}
 else{const f={perro:['❄️ ❄️ ❄️ ❄️','⛄',' juega en la nieve'],gato:['🌙 ✨ ⭐','🧶',' juega bajo la luna'],conejo:['🦋 🌸','🥕',' come una zanahoria']}[a];html='<div class="cielo">'+f[0]+'</div><div class="salto">'+rocky()+'</div><b class="e e-cosa">'+f[1]+'</b>';txt=f[2]}
 el('div','','esc').innerHTML=html+'<div>'+S.pet+txt+'</div>'}
-function events(){page('Eventos');if(new Date()>=new Date(2027,0,1))return el('p','🎉 ¡Feliz año nuevo! El evento terminó. Tus premios siguen guardados.','c preg2');contador();
+// Evento de lanzamiento: cambia esta fecha (año, mes 0-11, día) para moverlo
+const LANZ_INI=Date.UTC(2026,11,26)/864e5;
+const LAN=[['cohete','🚀','Cohete de lanzamiento',0,'lado'],['fundador','🏵️','Insignia de fundador',0,'cuello'],['traje','🤵','Traje de gala exclusivo',0,'traje','<g><path d="M70 131Q100 124 130 131Q154 150 152 188Q146 205 130 208L100 200L70 208Q54 205 48 188Q46 150 70 131Z" fill="#111827" stroke="#facc15" stroke-width="2.5"/><path d="M80 132L100 188L120 132Q100 140 80 132Z" fill="#fff"/><path d="M80 132L100 188L86 170L90 158L74 150ZM120 132L100 188L114 170L110 158L126 150Z" fill="#374151"/><path d="M100 144L84 135v18ZM100 144L116 135v18Z" fill="#b91c1c"/><circle cx="100" cy="144" r="4" fill="#facc15"/><circle cx="100" cy="166" r="3" fill="#111827"/><circle cx="100" cy="177" r="3" fill="#111827"/><path d="M122 160l8-7 3 9z" fill="#b91c1c"/><text x="60" y="168" font-size="14">✨</text></g>']];
+const lanzActivo=()=>{const d=chile().dia;return d>=LANZ_INI&&d<LANZ_INI+7};
+function dar(id){const x=LAN.find(c=>c[0]==id);S.comprados=S.comprados||[];S.puesto=S.puesto||{};if(!S.comprados.includes(id))S.comprados.push(id);S.puesto[x[4]]=id}
+const MISIONES=[[0,'Regalo de bienvenida','2 cofres y 20 premios',()=>{S.cofres+=2;S.treats=(S.treats||0)+20}],
+[1,'Supera 1 lección','1 cofre y 10 premios',()=>{S.cofres++;S.treats=(S.treats||0)+10}],
+[3,'Supera 3 lecciones','🚀 Cohete exclusivo y 2 cofres',()=>{dar('cohete');S.cofres+=2}],
+[5,'Supera 5 lecciones','👑 Premio legendario asegurado',()=>{premio(3)}],
+[7,'Supera 7 lecciones','🏵️ Insignia de fundador, 3 cofres y 50 premios',()=>{dar('fundador');S.cofres+=3;S.treats=(S.treats||0)+50}],
+[10,'Supera 10 lecciones','🤵 Traje de gala, calidad exclusiva del evento',()=>{dar('traje')}]];
+function lanzamiento(){cobrar();page('Evento de lanzamiento');if(!lanzActivo()){el('p','El evento de lanzamiento no está activo. Los premios ganados se conservan.','c');return}
+const c=chile(),s=(LANZ_INI+7-c.dia-1)*86400+c.resta;S.lanz=S.lanz||[];S.lanzCobrado=S.lanzCobrado||{};const n=S.lanz.length;
+el('div','','fiesta').innerHTML=`<div class="luces">🚀 🎁 🎉 🎁 🚀</div><h2>¡Estrenamos Inglés Fácil!</h2><p>Termina en ${Math.floor(s/86400)} d ${Math.floor(s/3600)%24} h ${Math.floor(s/60)%60} min</p>`;
+el('p',`Lecciones distintas superadas en el evento: ${n}`,'c preg2');
+MISIONES.forEach(([meta,t,pr,f])=>{const ya=S.lanzCobrado[meta],lista=n>=meta;const b=btn('',()=>{if(S.lanzCobrado[meta]||!lista)return;S.lanzCobrado[meta]=1;f();save();lanzamiento()},'mision'+(lista&&!ya?' lista':''));b.disabled=ya||!lista;b.innerHTML=`<strong>${ya?'✅':lista?'🎁':'🔒'} ${t}</strong><br><small>${pr}${lista&&!ya?' · ¡Toca para reclamar!':''}</small>`;if(meta){const br=el('progress','');br.max=meta;br.value=Math.min(n,meta)}});
+if(S.cofres>0)btn(`🎁 Abrir mis cofres (${S.cofres})`,cofre,'p')}
+function events(){page('Eventos');if(lanzActivo())btn('🚀 Evento de lanzamiento',lanzamiento,'lanz');if(new Date()>=new Date(2027,0,1))return el('p','🎉 ¡Feliz año nuevo! El evento terminó. Tus premios siguen guardados.','c preg2');contador();
 el('div','','fiesta').innerHTML='<div class="luces">🎆 🎇 🥂 🎇 🎆</div><h2>¡Feliz 2027!</h2><p>2 desafíos · 20 palabras · 3 premios</p>';
 [[EV,'🕶️ Premio: lentes 2027','ev1'],[EV2,'🥳 Premio: gorro de fiesta','ev2']].forEach(([e,pr,c])=>btn(((S.done||{})[e.nom]?'✅ ':'')+e.nom+' · '+pr,()=>learn(e,0),'evc '+c));el('p','Supera los dos y gana 🎆 fuegos artificiales para tu mascota.','c')}
 
@@ -292,7 +317,7 @@ function freeLesson(){
 }
 const CAT=[['sombrero','🎩','Sombrero de gala',5,'cab'],['gorra','🧢','Gorra deportiva',3,'cab'],['birrete','🎓','Birrete de sabio',6,'cab'],['corona','👑','Corona brillante',8,'cab'],['lentes','🕶️','Lentes de sol',4,'cara'],['gafas','👓','Gafas de lectura',3,'cara'],['lazo','🎀','Lazo brillante',3,'cuello'],['medalla','🏅','Medalla dorada',5,'cuello'],['peluche','🧸','Peluche',4,'lado'],['pelota','⚽','Pelota',3,'lado'],['guitarra','🎸','Guitarra',6,'lado'],['volantin','🪁','Volantín',4,'lado'],['casita','🏡','Casita',8,'lado']];
 const POS={cab:[100,40,48],cara:[100,96,50],cuello:[100,152,36],lado:[172,214,44]};
-const worn=()=>Object.entries(S.puesto||{}).map(([slot,id])=>{const x=CAT.concat(LEG).find(c=>c[0]==id),q=POS[slot];return x&&q?`<text x="${q[0]}" y="${q[1]}" font-size="${q[2]}" text-anchor="middle">${x[1]}</text>`:''}).join('');
+const worn=()=>Object.entries(S.puesto||{}).sort((a,b)=>(b[0]=='traje')-(a[0]=='traje')).map(([slot,id])=>{const x=CAT.concat(LEG,LAN).find(c=>c[0]==id),q=POS[slot];return x&&x[5]?x[5]:x&&q?`<text x="${q[0]}" y="${q[1]}" font-size="${q[2]}" text-anchor="middle">${x[1]}</text>`:''}).join('');
 const chile=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const o={};f.formatToParts(new Date()).forEach(x=>o[x.type]=+x.value);return{dia:Math.floor(Date.UTC(o.year,o.month-1,o.day)/864e5),resta:86400-(o.hour*3600+o.minute*60+o.second)}};
 const LEG=[['dragon','🐉','Dragoncito',0,'lado'],['aura','🌈','Arcoíris mágico',0,'cab'],['diamante','💎','Collar de diamante',0,'cuello'],['varita','🪄','Varita mágica',0,'lado']];
 const RAR=[['Común','#64748b','📦'],['Raro','#2563eb','🎁'],['Épico','#9333ea','🔮'],['Legendario','#d97706','👑']];
@@ -317,18 +342,27 @@ el('div','','c vitrina').innerHTML=rocky();el('p',`${r.icon} Tienes ${S.treats||
 const reloj=el('p','','m');const tic=()=>{const s=chile();if(s.dia!=hoy){shop();return false}reloj.textContent=`⏳ Nuevos accesorios en ${Math.floor(s.resta/3600)} h ${Math.floor(s.resta/60)%60} min (hora de Chile)`;return true};tic();const t=setInterval(()=>{if(!reloj.isConnected||!tic())clearInterval(t)},30000);
 const fila=(x,cont)=>{const [id,ico,n,costo,slot]=x,mio=S.comprados.includes(id),puesto=S.puesto[slot]==id;const b=el('button','','item'+(puesto?' puesto':''),()=>{if(!mio){if((S.treats||0)<costo){b.querySelector('small').textContent=`Te faltan ${costo-(S.treats||0)}`;return}S.treats-=costo;S.comprados.push(id);S.puesto[slot]=id}else if(puesto)delete S.puesto[slot];else S.puesto[slot]=id;save();shop()});b.innerHTML=`<span>${ico}</span><strong>${n}</strong><small>${puesto?'✅ Puesto · tocar para quitar':mio?'Tocar para usar':r.icon+' '+costo}</small>`;cont.append(b)};
 el('h2','Accesorios de hoy');const g=el('div','','free-grid');[0,1,2,3].forEach(k=>fila(CAT[(hoy*4+k)%CAT.length],g));
-el('h2','Mi armario');if(!S.comprados.length)el('p','Todavía no tienes accesorios.','m');else{const m=el('div','','free-grid');CAT.concat(LEG).filter(x=>S.comprados.includes(x[0])).forEach(x=>fila(x,m))}}
-function home(){page();app.className='h';
-btn('⚙️',ajustes,'aj').setAttribute('aria-label','Ajustes');cobrar();btn(rewardName().icon+' '+(S.treats||0),shop,'saldo').setAttribute('aria-label','Para comprar: '+(S.treats||0));btn('👤',perfil,'yo').setAttribute('aria-label','Mi perfil');const r=el('button','','mas',pet);r.innerHTML=rocky()+'<div>'+(isChamp()?'🏆 ':'')+S.pet+'</div>';
+el('h2','Mi armario');if(!S.comprados.length)el('p','Todavía no tienes accesorios.','m');else{const m=el('div','','free-grid');CAT.concat(LEG,LAN).filter(x=>S.comprados.includes(x[0])).forEach(x=>fila(x,m))}}
+function home(){page();app.className='h';cobrar();
+const fila=(cls,els)=>{const d=el('div','',cls);els.forEach(x=>d.append(x));return d};
+const nombrar=(b,n)=>{b.setAttribute('aria-label',n);return b};
+nombrar(btn('⚙️',ajustes,'aj'),'Ajustes');nombrar(btn('👤',perfil,'yo'),'Mi perfil');
+const r=el('button','','mas',pet);r.innerHTML=rocky()+'<div>'+(isChamp()?'🏆 ':'')+S.pet+'</div>';
 el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
-btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');cobrar();if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');btn('🎁 Mis cofres ('+S.cofres+')',cofre);btn('🌍 Liga mundial',liga);btn('👥 Amigos',amigos);btn('🚪 Armario de '+S.pet,armario);ligaSync().catch(()=>{});btn('🏆 Competencia semanal',rank);sync().catch(()=>{});btn('🛍️ Tienda de '+S.pet,shop);btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');btn('🧩 Armar frases',frases);btn(`Aprender ${L.filter(l=>l.t=='p').reduce((n,l)=>n+l.w.length,0)} palabras`,()=>list('p'),'p');btn(`Aprender ${L.filter(l=>l.t=='a').reduce((n,l)=>n+l.w.length,0)} adjetivos`,()=>list('a'),'p');
+fila('despensa',[nombrar(btn('🛍️',shop),'Tienda'),nombrar(btn('🚪',armario),'Armario'),nombrar(btn(rewardName().icon+' '+(S.treats||0),shop,'saldo'),'Para comprar: '+(S.treats||0))]);
+btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');
+if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');
+if(lanzActivo())btn('🚀 ¡Evento de lanzamiento! Premios por 7 días',lanzamiento,'lanz');el('h2','Aprender');btn('⭐ 100 palabras esenciales',()=>list('e'),'p');btn('📚 Vocabulario general',()=>list('p'),'p');btn('🎨 Adjetivos',()=>list('a'),'p');btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');
+el('h2','Jugar y competir');fila('rejilla',[btn('🎁 Mis cofres ('+S.cofres+')',cofre),btn('🌍 Liga mundial',liga),btn('👥 Amigos',amigos),btn('🏆 Semana',rank)]);
+ligaSync().catch(()=>{});sync().catch(()=>{});
 btn('🎉 Eventos',events,'ev');
 const m=el('div','','menu');m.hidden=true;
 [['📝 Mis evaluaciones',evals],['📈 Mi progreso',progress],['❓ Cómo funciona',guide],['🚪 Cerrar sesión',()=>{wr('if_ses',null);KEY='if';S={ok:{},nose:{},ev:[],pts:0};login()}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;m.append(b)});
-btn('😕',hard,'nos').setAttribute('aria-label','Las que no me sé');[['🔁',review,'Repasar',138],['👤',cuenta,'Mi cuenta',200],['🔊',listen,'Pronunciación',262]].forEach(([i,f,n,x])=>{const b=btn(i,f,'nos');b.style.right=x+'px';b.setAttribute('aria-label',n)});btn('⋮',()=>{m.hidden=!m.hidden},'dots').setAttribute('aria-label','Más opciones')}
-function list(t){
-const topics=L.filter(l=>l.t===t),total=topics.reduce((n,l)=>n+l.w.length,0),parts=PARTS.filter(l=>l.t===t);
-page(t==='p'?`${total} palabras esenciales`:t==='a'?`${total} adjetivos esenciales`:'Lecciones');
+fila('dock',[['😕',hard,'Las que no me sé'],['🧩',frases,'Armar frases'],['🔁',review,'Repasar'],['🔊',listen,'Pronunciación'],['🔑',cuenta,'Mi cuenta'],['⋮',()=>{m.hidden=!m.hidden},'Más opciones']].map(([i,f,n])=>nombrar(btn(i,f),n)))}
+let ultima='p';
+function list(t){ultima=t;const es=t==='e';if(es)t='p';
+const topics=L.filter(l=>l.t===t).slice(0,es?10:undefined),total=topics.reduce((n,l)=>n+l.w.length,0),parts=PARTS.filter(l=>topics.some(x=>x.nom===l.topic));
+page(es?'100 palabras esenciales':t==='p'?'Vocabulario general':t==='a'?'Adjetivos':'Lecciones');
 el('p',`${topics.length} temas · ${parts.length} lecciones · ${total} ${t==='p'?'palabras':'adjetivos'} · 10 preguntas por lección`,'c preg2');
 const k=topics.flatMap(l=>l.w),nm=t==='p'?'palabras':'adjetivos';
 btn('Español → inglés · práctica general',()=>quiz(k,'es','Traducir '+nm),'p');
@@ -390,7 +424,7 @@ if(li&&li.topic&&PARTS.filter(x=>x.topic===li.topic).every(x=>(S.done||{})[x.nom
 save();win=PR.filter(p=>has(p)&&!before.includes(p)).map(p=>p[1]).join(', ')}
 page('Resultado');el('div',dir=='les'&&good>=7?'⭐'.repeat(n):'💪','c preg');el('p',`${good} de ${q.length} correctas`,'c preg2');
 if(dir=='les'){el('p',good<7?'Necesitas 7 para superar la lección. ¡Tú puedes!':win?'🎁 ¡Nuevo premio desbloqueado!':'¡Lección superada!','c')}
-cobrar();if(S.cofres>0)btn('🎁 Abrir cofre',cofre,'p');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');if(li&&li.t)btn('Seguir en el camino',()=>li.t=='free'?freeLesson():list(li.t))}}
+cobrar();if(S.cofres>0)btn('🎁 Abrir cofre',cofre,'p');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');if(li&&li.t)btn('Seguir en el camino',()=>li.t=='free'?freeLesson():list(li.t=='p'&&ultima=='e'?'e':li.t))}}
 const clean=s=>norm(s).replace(/[^a-z ]/g,'');
 function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari.',T='🎤 Toca y habla';let b,m,lento,rec=null,fallos=0,logrado=false;
 const pintar=(txt,on)=>{b.textContent=txt;b.classList.toggle('oyendo',on)};
@@ -438,14 +472,14 @@ el('p',`${k.length} palabras. Cada una sale de la lista al acertarla ${METAN} ve
 for(let i=0;i<k.length;i+=10){const g=k.slice(i,i+10);btn(`📘 Repaso ${i/10+1} · ${g.length} preguntas`,()=>quiz(g,'mix','No me las sé'),'p')}
 k.forEach(w=>{const n=S.aciertos[w[0]]||0;const c=el('button','','c',()=>say(w[0]));c.innerHTML=`🔊 <b>${w[0]}</b>: ${w[1]}<br><small>${n} de ${METAN} aciertos</small><progress max="${METAN}" value="${n}"></progress>`})}
 function practice(){page('Practicar');btn('Español → inglés',()=>quiz(ALL,'es','Español → inglés'),'p');btn('Inglés → español',()=>quiz(ALL,'en','Inglés → español'),'p')}
-function evals(){page('Mis evaluaciones');[['p','Evaluación de palabras'],['a','Evaluación de adjetivos']].forEach(([t,n])=>btn(n,()=>quiz(L.filter(l=>l.t==t).flatMap(l=>l.w),'mix',n,true),'p'));
+function evals(){page('Mis evaluaciones');[['p','Evaluación de vocabulario general'],['a','Evaluación de adjetivos']].forEach(([t,n])=>btn(n,()=>quiz(L.filter(l=>l.t==t).flatMap(l=>l.w),'mix',n,true),'p'));
 el('h2','Resultados anteriores');if(!S.ev.length)el('p','Haz tu primera evaluación para ver tu nota aquí.','m');S.ev.slice(-10).reverse().forEach(e=>el('p',`${e[0]}: ${e[1]}, ${e[2]}%`,'c'))}
 function words(arr){arr.forEach(w=>btn(`🔊 ${w[0]}: ${w[1]} (${w[2]})`,()=>say(w[0])))}
 function listen(){page('Pronunciación');const s=el('input','');s.placeholder='Buscar en inglés o español';const box=el('div','');
 const draw=()=>{box.innerHTML='';ALL.filter(w=>norm(w[0]+' '+w[1]).includes(norm(s.value))).forEach(w=>{const b=document.createElement('button');b.textContent=`🔊 ${w[0]}: ${w[1]} (${w[2]})`;b.onclick=()=>say(w[0]);box.append(b)})};s.oninput=draw;draw()}
 function review(){page('Repaso');const k=ALL.filter(w=>S.ok[w[0]]);if(!k.length){el('p','Aún no hay palabras aprendidas. Responde bien en una práctica y aparecerán aquí.','c');return}btn('Ponerme a prueba',()=>quiz(k,'mix','Repaso'),'p');words(k)}
 function progress(){page('Mi progreso');el('p',S.pts+' puntos','c w');
-for(const[t,n]of[['p','Palabras'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
+for(const[t,n]of[['p','Vocabulario general'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
 let siesta;const despertar=()=>{document.body.classList.remove('dorm');clearTimeout(siesta);siesta=setTimeout(()=>document.body.classList.add('dorm'),30000)};['pointerdown','keydown','input','scroll'].forEach(e=>addEventListener(e,despertar,true));despertar();
 // PEGA AQUÍ los datos de tu proyecto de Supabase
 const SUPA_URL='https://xapicyjdrlbqlnemkvoi.supabase.co', SUPA_KEY='sb_publishable_TmxiXk9LXzff073bCgYzyA_RP_yieI6';
@@ -509,7 +543,7 @@ else ligaSync().then(d=>{if(d&&liga_.isConnected){liga_.hidden=false;liga_.textC
 function armario(){page('Armario de '+(S.pet||'tu mascota'));S.puesto=S.puesto||{};S.guardado=S.guardado||{};el('div','','c vitrina').innerHTML=rocky();el('p','Toca un accesorio para ponerlo o sacarlo.','m');let hay=0;
 const fila=(texto,puesto,fn)=>{hay++;btn(`${texto} · ${puesto?'✅ Puesto (sacar)':'Guardado (poner)'}`,()=>{fn();save();armario()},puesto?'p':'')};
 PR.filter(has).forEach(p=>{const id=p[0],n=(ALT[S.animal]&&(id=='rascador'?ALT[S.animal].names[0]:id=='collar'?ALT[S.animal].names[1]:0))||p[1];fila(n,!S.guardado[id],()=>{if(S.guardado[id])delete S.guardado[id];else S.guardado[id]=1})});
-CAT.concat(LEG).filter(x=>(S.comprados||[]).includes(x[0])).forEach(x=>{const [id,ico,nom,,slot]=x,p=S.puesto[slot]==id;fila(ico+' '+nom,p,()=>{if(p)delete S.puesto[slot];else S.puesto[slot]=id})});
+CAT.concat(LEG,LAN).filter(x=>(S.comprados||[]).includes(x[0])).forEach(x=>{const [id,ico,nom,,slot]=x,p=S.puesto[slot]==id;fila(ico+' '+nom,p,()=>{if(p)delete S.puesto[slot];else S.puesto[slot]=id})});
 if(!hay)el('p','Aún no tienes accesorios. Gánalos con lecciones o cómpralos en la tienda.','c')}
 // Datos de otra persona: solo se aceptan valores seguros
 function mascotaDe(d){const col=v=>/^#[0-9a-f]{3,8}$/i.test(v)?v:undefined,obj=v=>v&&typeof v=='object'?v:{};
