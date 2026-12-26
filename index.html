@@ -198,7 +198,8 @@ if(S.color)s=s.replaceAll(BASE[S.animal]||BASE.gato,S.color);if(S.color2)s=s.rep
 if(S.color)s=s.replace('<g fill="#713f12"><ellipse cx="44"',`<g fill="${S.color}"><ellipse cx="44"`);
 if(S.ojos)s=s.replace('<g class="aw" fill="#1f2937">',`<g class="aw" fill="${S.ojos}">`).replace('M110 80q10 9 20 0" stroke="#1f2937"',`M110 80q10 9 20 0" stroke="${S.ojos}"`);
 if(S.det)s=s.replace('<path d="M94 96h12l-6 8z" fill="#ec4899"/>',`<path d="M94 96h12l-6 8z" fill="${S.det}"/>`).replace('M130 110l32 6" stroke="#7c3a10"',`M130 110l32 6" stroke="${S.det}"`).replace('M114 34l-4 16" stroke="#c2610c"',`M114 34l-4 16" stroke="${S.det}"`);
-return s.replace(/<\/svg>$/,worn()+'</svg>')}
+const p=S.puesto;if(p&&(p.lado=='dragon'||p.lado=='cohete')){p.fondo=p.lado;delete p.lado}
+return s.replace(/<svg[^>]*>/,m=>m+pieza(true)).replace(/<\/svg>$/,worn()+'</svg>')}
 function pet(){page(S.pet+', mi mascota');btn('Cambiar mascota',choose);el('div','','c').innerHTML=rocky();if(S.comidas>0){const f=COMIDA[S.animal]||COMIDA.gato;btn(`${f} Dar de comer (${S.comidas})`,()=>{S.comidas--;save();page(S.pet+' está feliz');el('div',f+' 😋 💖','c preg');el('div','','c vitrina').innerHTML=rocky();btn('Volver',pet,'p')},'p')}el('p',`Lecciones superadas: ${nLes()}. Acierta 7 de 10 para superar una lección.`,'m');PR.forEach(p=>el('p',(has(p)?'✅ ':'🔒 ')+p[1]+(has(p)?'':p[2]?`: supera ${p[2]} ${p[2]>1?'lecciones':'lección'}`:': supera el desafío de Año Nuevo'),'c'))}
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -333,13 +334,15 @@ function freeLesson(){
    const c=btn('',()=>quiz(part.w,'les',part.nom),'nodo n'+tier+(ahora?' actual':''));c.disabled=!open;c.textContent=done?'✓':open?['📖','💪','🎧','🧩','🎤','🏆'][j]:'🔒';c.style.marginLeft=x+'%';
    el('div',(ahora?'▶ ¡Sigue aquí! ':'')+'Lección '+(j+1)+' '+'⭐'.repeat((S.stars||{})[part.nom]||0),'rot').style.marginLeft=x/3+'%'})})
 }
-const CAT=[['sombrero','🎩','Sombrero de gala',5,'cab'],['gorra','🧢','Gorra deportiva',3,'cab'],['birrete','🎓','Birrete de sabio',6,'cab'],['corona','👑','Corona brillante',8,'cab'],['lentes','🕶️','Lentes de sol',4,'cara'],['gafas','👓','Gafas de lectura',3,'cara'],['lazo','🎀','Lazo brillante',3,'cuello'],['medalla','🏅','Medalla dorada',5,'cuello'],['peluche','🧸','Peluche',4,'lado'],['pelota','⚽','Pelota',3,'lado'],['guitarra','🎸','Guitarra',6,'lado'],['volantin','🪁','Volantín',4,'lado'],['casita','🏡','Casita',8,'lado'],['mono','🎀','Moño rosado',2,'cab'],['casco','⛑️','Casco de rescate',4,'cab'],['copa','🌸','Flor de cerezo',3,'cab'],['girasol','🌻','Girasol',3,'cab'],['militar','🪖','Casco explorador',6,'cab'],['estrella','🌟','Estrella brillante',9,'cab'],['nube','☁️','Nube soñadora',5,'cab'],['rayo','⚡','Rayo veloz',7,'cab'],['helado','🍦','Gorro helado',4,'cab'],['buceo','🤿','Antiparras de buceo',5,'cara'],['antifaz','🎭','Antifaz de teatro',6,'cara'],['mariposa','🦋','Antifaz mariposa',7,'cara'],['lupa','🔍','Lupa de detective',3,'cara'],['bufanda2','🧣','Bufanda abrigada',3,'cuello'],['campana','🔔','Cascabel',2,'cuello'],['trebol','🍀','Trébol de la suerte',4,'cuello'],['corazon','💖','Collar corazón',5,'cuello'],['flores','💐','Ramo elegante',6,'cuello'],['candado','📿','Collar de cuentas',3,'cuello'],['sol','🌞','Medallón del sol',9,'cuello'],['globo','🎈','Globo rojo',2,'lado'],['cometa','🛹','Patineta',5,'lado'],['paraguas','☂️','Paraguas',3,'lado'],['helados','🍨','Copa de helado',2,'lado'],['torta','🎂','Torta',4,'lado'],['robot','🤖','Robot amigo',10,'lado'],['cohetito','🛸','Platillo volador',12,'lado'],['castillo','🏰','Castillo',14,'lado'],['pelotab','🏀','Balón naranjo',3,'lado'],['tambor','🥁','Tambor',5,'lado'],['libro','📚','Libros',3,'lado'],['unicornio','🦄','Unicornio',12,'lado']];
+const CAT=[['sombrero','🎩','Sombrero de gala',5,'cab'],['gorra','🧢','Gorra deportiva',3,'cab'],['birrete','🎓','Birrete de sabio',6,'cab'],['corona','👑','Corona brillante',8,'cab'],['lentes','🕶️','Lentes de sol',4,'cara'],['gafas','👓','Gafas de lectura',3,'cara'],['lazo','🎀','Lazo brillante',3,'cuello'],['medalla','🏅','Medalla dorada',5,'cuello'],['peluche','🧸','Peluche',4,'lado'],['pelota','⚽','Pelota',3,'lado'],['guitarra','🎸','Guitarra',6,'lado'],['volantin','🪁','Volantín',4,'lado'],['casita','🏡','Casita',8,'lado'],['mono','🎀','Moño rosado',2,'cab'],['casco','⛑️','Casco de rescate',4,'cab'],['copa','🌸','Flor de cerezo',3,'cab'],['girasol','🌻','Girasol',3,'cab'],['militar','🪖','Casco explorador',6,'cab'],['estrella','🌟','Estrella brillante',9,'cab'],['nube','☁️','Nube soñadora',5,'cab'],['rayo','⚡','Rayo veloz',7,'cab'],['helado','🍦','Gorro helado',4,'cab'],['antifaz','🎭','Antifaz de teatro',6,'cara'],['mariposa','🦋','Antifaz mariposa',7,'cara'],['lupa','🔍','Lupa de detective',3,'cara'],['bufanda2','🧣','Bufanda abrigada',3,'cuello'],['campana','🔔','Cascabel',2,'cuello'],['trebol','🍀','Trébol de la suerte',4,'cuello'],['corazon','💖','Collar corazón',5,'cuello'],['flores','💐','Ramo elegante',6,'cuello'],['candado','📿','Collar de cuentas',3,'cuello'],['sol','🌞','Medallón del sol',9,'cuello'],['globo','🎈','Globo rojo',2,'lado'],['cometa','🛹','Patineta',5,'lado'],['paraguas','☂️','Paraguas',3,'lado'],['helados','🍨','Copa de helado',2,'lado'],['torta','🎂','Torta',4,'lado'],['robot','🤖','Robot amigo',10,'lado'],['cohetito','🛸','Platillo volador',12,'lado'],['castillo','🏰','Castillo',14,'lado'],['pelotab','🏀','Balón naranjo',3,'lado'],['tambor','🥁','Tambor',5,'lado'],['libro','📚','Libros',3,'lado'],['unicornio','🦄','Unicornio',12,'lado']];
 const POS={cab:[100,40,48],cara:[100,96,50],cuello:[100,152,36],lado:[172,214,44]};
-const worn=()=>Object.entries(S.puesto||{}).sort((a,b)=>(b[0]=='traje')-(a[0]=='traje')).map(([slot,id])=>{const x=CAT.concat(LEG,LAN).find(c=>c[0]==id),q=POS[slot];return x&&x[5]?x[5]:x&&q?`<text x="${q[0]}" y="${q[1]}" font-size="${q[2]}" text-anchor="middle">${x[1]}</text>`:''}).join('');
+const DIBUJO={};
+const pieza=fondo=>{const p=S.puesto||{},todo=CAT.concat(LEG,LAN);return Object.values(p).map(id=>todo.find(c=>c[0]==id)).filter(x=>x&&(x[4]=='fondo')==fondo).sort((a,b)=>(b[4]=='traje')-(a[4]=='traje')).map(x=>DIBUJO[x[0]]||x[5]||'').join('')};
+const worn=()=>pieza(false);
 const chile=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const o={};f.formatToParts(new Date()).forEach(x=>o[x.type]=+x.value);return{dia:Math.floor(Date.UTC(o.year,o.month-1,o.day)/864e5),resta:86400-(o.hour*3600+o.minute*60+o.second)}};
-const LEG=[['dragon','🐉','Dragoncito',0,'lado'],['aura','🌈','Arcoíris mágico',0,'cab'],['diamante','💎','Collar de diamante',0,'cuello'],['varita','🪄','Varita mágica',0,'lado']];
+const LEG=[['buceo','🤿','Cíclope',0,'cara'],['dragon','🐉','Dragoncito',0,'lado'],['aura','🌈','Arcoíris mágico',0,'cab'],['diamante','💎','Collar de diamante',0,'cuello'],['varita','🪄','Varita mágica',0,'lado']];
 const RAR=[['Común','#64748b','📦'],['Raro','#2563eb','🎁'],['Épico','#9333ea','🔮'],['Legendario','#d97706','👑']];
-function cobrar(){if(S.cofres===undefined)S.cofres=Object.keys(S.rewarded||{}).length;const n=1+Math.floor(S.pts/100);if(S.nivelPagado===undefined)S.nivelPagado=n;
+function cobrar(){if(S.usuario==='eder_'&&!(S.comprados||[]).includes('buceo')){S.comprados=(S.comprados||[]).concat('buceo');save()}if(S.cofres===undefined)S.cofres=Object.keys(S.rewarded||{}).length;const n=1+Math.floor(S.pts/100);if(S.nivelPagado===undefined)S.nivelPagado=n;
 while(S.nivelPagado<n){S.nivelPagado++;S.treats=(S.treats||0)+(S.nivelPagado%10==0?10:2);if(S.nivelPagado%10==0)S.cofres++;if(S.nivelPagado%20==0)S.comidas=(S.comidas||0)+1}save()}
 function premio(r){const dar=x=>{S.comprados=S.comprados||[];S.puesto=S.puesto||{};S.comprados.push(x[0]);S.puesto[x[4]]=x[0];return x[1]+' '+x[2]};
 const falta=l=>mix(l.filter(x=>!(S.comprados||[]).includes(x[0])))[0],premios=t=>{S.treats=(S.treats||0)+t;return t+' '+rewardName().name};
@@ -610,5 +613,78 @@ rpc('if_amigos',{p_token:S.token}).then(l=>{if(!c.isConnected)return;c.remove();
 l.forEach(a=>btn('👤 '+a.nombre,()=>verAmigo(a),'p'))}).catch(e=>{c.textContent=e.message})}
 function verAmigo(a){const d=a.datos||{},pts=Number(d.pts)||0;page('Perfil de '+a.nombre);btn('‹ Volver',perfilesAmigos);el('div','','avatar').innerHTML=mascotaDe(d);
 [`🐾 Mascota: ${d.pet||'Sin nombre'}`,`⭐ Nivel ${1+Math.floor(pts/100)} · ${pts} puntos`,`📚 Lecciones superadas: ${Object.keys(d.done||{}).length}`,'🌍 Liga: '+(LIGAS[a.liga]||'Aún sin liga')].forEach(t=>el('p',t,'c'))}
+// Accesorios dibujados
+{const P=(d,f)=>`<path d="${d}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,G=s=>`<g stroke="#1f2937" stroke-width="2" stroke-linejoin="round">${s}</g>`;
+const estr=(x,y,r,f)=>P('M'+[...Array(10)].map((_,i)=>{const q=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;return (x+d*Math.cos(q)).toFixed(1)+' '+(y+d*Math.sin(q)).toFixed(1)}).join('L')+'Z',f);
+const flor=(x,y,f,c)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-9}" rx="6" ry="9" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`).join('')+C(x,y,5,c);
+const gorro=(f,b)=>P('M58 48Q60 8 100 8T142 48Z',f)+R(54,42,92,11,b,5);
+const lentes=(m,v,r)=>L('M95 80q5-5 10 0',m,4)+[80,120].map(x=>`<circle cx="${x}" cy="81" r="${r}" fill="${v}" fill-opacity=".45" stroke="${m}" stroke-width="4"/>`).join('')+L('M66 72l8-6M106 72l8-6','#fff');
+const mascara=f=>P('M56 76Q68 58 100 72Q132 58 144 76Q138 100 118 96L100 86L82 96Q62 100 56 76Z',f)+C(80,80,9,'#fff')+C(120,80,9,'#fff')+C(80,80,5,'#1f2937')+C(120,80,5,'#1f2937');
+const cinta=c=>L('M66 130Q100 156 134 130',c,4);
+const lazo=(x,y,f,d)=>P(`M${x} ${y}l-28-15q-7 15 0 30ZM${x} ${y}l28-15q7 15 0 30Z`,f)+C(x,y,8,d);
+const corona=P('M66 42L62 8L82 24L100 2L118 24L138 8L134 42Z','#facc15')+R(65,36,70,11,'#f59e0b')+C(100,29,6,'#ef4444')+C(80,33,4,'#38bdf8')+C(120,33,4,'#38bdf8');
+const bufanda=(a,b)=>P('M58 126Q100 150 142 126L144 142Q100 168 56 142Z',a)+P('M112 150l22-4 6 40-22 4Z',a)+L('M116 164l21-3M119 178l21-3M80 140l-2 14M100 144v14',b,4);
+const balon=(f,c)=>C(174,194,21,f)+L('M153 194h42M174 173v42M160 179q12 15 0 30M188 179q-12 15 0 30',c,2);
+const D={
+sombrero:R(72,0,56,40,'#1f2937')+R(72,27,56,9,'#dc2626',0)+R(52,39,96,10,'#1f2937',5),
+gorra:P('M60 46Q62 12 100 12T140 46Z','#2563eb')+P('M122 40q38-4 48 12q-24 6-52-2Z','#1d4ed8')+C(100,12,5,'#fff'),
+birrete:R(76,28,48,18,'#1f2937')+P('M100 6l54 20-54 20-54-20Z','#374151')+L('M100 26h40v26','#facc15')+C(140,54,5,'#facc15'),
+corona,
+lentes:P('M58 68h36q0 30-18 30T58 68ZM106 68h36q0 30-18 30t-18-30Z','#111827')+L('M94 72h12M66 74l10-2M114 74l10-2','#94a3b8'),
+gafas:lentes('#92400e','#bae6fd',17),
+lazo:lazo(100,140,'#ec4899','#be185d'),
+medalla:P('M76 130l18 30 10-6-12-28ZM124 130l-18 30-10-6 12-28Z','#2563eb')+C(100,165,15,'#facc15')+estr(100,165,9,'#f59e0b'),
+peluche:C(162,172,8,'#b45309')+C(188,172,8,'#b45309')+C(175,204,17,'#b45309')+C(175,183,15,'#d97706')+C(175,188,7,'#fde68a')+C(170,180,2,'#111')+C(180,180,2,'#111'),
+pelota:C(174,194,21,'#fff')+estr(174,194,10,'#1f2937'),
+guitarra:R(171,130,7,50,'#78350f')+R(167,122,15,14,'#451a03')+C(174,183,14,'#d97706')+C(174,202,18,'#d97706')+C(174,194,7,'#451a03'),
+volantin:P('M172 122l22 28-22 34-22-34Z','#ef4444')+P('M172 122v62l-22-34Z','#3b82f6')+L('M172 184q-16 14 0 22t-6 14','#64748b',2),
+casita:R(154,184,42,32,'#fde68a')+P('M149 188l26-24 26 24Z','#dc2626')+R(169,196,12,20,'#92400e')+R(158,192,8,8,'#7dd3fc'),
+mono:lazo(132,38,'#f9a8d4','#ec4899'),
+casco:gorro('#dc2626','#991b1b')+R(92,17,16,20,'#fff')+R(96,22,8,10,'#dc2626',0),
+copa:flor(136,42,'#f9a8d4','#facc15'),girasol:flor(136,42,'#facc15','#78350f'),
+militar:gorro('#65a30d','#3f6212')+C(84,26,7,'#3f6212')+C(114,32,9,'#3f6212'),
+estrella:estr(100,22,24,'#facc15'),
+nube:C(76,28,15,'#fff')+C(100,18,21,'#fff')+C(124,28,15,'#fff')+R(70,26,60,18,'#fff',9),
+rayo:P('M110 0L82 28h16l-8 24 32-32h-17Z','#fde047'),
+helado:C(100,20,18,'#f9a8d4')+C(84,34,15,'#a7f3d0')+C(116,34,15,'#fef08a')+P('M74 40h52l-6 12H80Z','#d97706')+C(100,3,6,'#dc2626'),
+buceo:L('M48 80H60M140 80h12','#eab308',9)+P('M56 68Q100 58 144 68L140 94Q120 98 108 90H92Q80 98 60 94Z','#facc15')+R(63,73,74,13,'#dc2626',6)+L('M70 77h22','#fca5a5',3),
+antifaz:mascara('#7c3aed'),mariposa:mascara('#ec4899')+P('M56 76Q34 46 70 64ZM144 76q22-30-14-12Z','#f9a8d4'),
+lupa:L('M135 96l27 30','#92400e',9)+`<circle cx="120" cy="80" r="21" fill="#bae6fd" fill-opacity=".35" stroke="#64748b" stroke-width="6"/>`,
+bufanda2:bufanda('#0d9488','#99f6e4'),
+campana:cinta('#dc2626')+P('M86 162q2-24 14-24t14 24Z','#facc15')+C(100,165,5,'#b45309'),
+trebol:cinta('#15803d')+[[100,152],[90,162],[110,162]].map(p=>C(...p,8,'#22c55e')).join('')+L('M100 164v12','#15803d'),
+corazon:cinta('#facc15')+P('M100 176C68 156 88 136 100 152C112 136 132 156 100 176Z','#ef4444'),
+flores:L('M88 176l12-22 12 22','#16a34a')+flor(84,148,'#f9a8d4','#facc15')+flor(116,148,'#c4b5fd','#facc15')+flor(100,160,'#fca5a5','#fff'),
+candado:[[68,132],[78,141],[89,147],[100,149],[111,147],[122,141],[132,132]].map((p,i)=>C(...p,6,i%2?'#38bdf8':'#f472b6')).join(''),
+sol:cinta('#f97316')+estr(100,159,21,'#f97316')+C(100,159,11,'#fde047'),
+globo:L('M174 180q-10 18 2 38','#64748b',2)+`<ellipse cx="174" cy="152" rx="20" ry="26" fill="#ef4444"/>`+L('M164 142q4-10 12-9','#fff'),
+cometa:R(148,200,50,8,'#8b5cf6',4)+C(158,212,5,'#facc15')+C(188,212,5,'#facc15'),
+paraguas:L('M172 150v56q-1 10-10 6','#78350f',4)+P('M146 158q26-44 52 0q-13-8-26 0q-13-8-26 0Z','#3b82f6'),
+helados:P('M156 180h36l-12 22v10h10v4h-32v-4h10v-10Z','#bae6fd')+C(165,176,11,'#f9a8d4')+C(183,176,11,'#a16207')+C(174,164,11,'#fef3c7')+C(174,152,4,'#dc2626'),
+torta:R(150,192,48,24,'#f9a8d4',5)+R(158,176,32,18,'#fef3c7',5)+R(172,162,4,14,'#38bdf8',1)+C(174,158,4,'#f97316'),
+robot:R(160,190,30,24,'#94a3b8')+R(156,162,38,28,'#cbd5e1',7)+L('M175 162v-10','#64748b')+C(175,150,4,'#ef4444')+C(167,175,5,'#22d3ee')+C(183,175,5,'#22d3ee'),
+cohetito:`<ellipse cx="174" cy="168" rx="17" ry="15" fill="#a5f3fc"/><ellipse cx="174" cy="178" rx="26" ry="10" fill="#8b5cf6"/>`+C(160,178,3,'#fde047')+C(174,181,3,'#fde047')+C(188,178,3,'#fde047'),
+castillo:R(156,184,38,32,'#cbd5e1',0)+R(150,170,14,46,'#e2e8f0',0)+R(184,170,14,46,'#e2e8f0',0)+P('M148 170l9-18 9 18ZM182 170l9-18 9 18Z','#7c3aed')+P('M168 216v-12q7-12 14 0v12Z','#92400e'),
+pelotab:balon('#f97316','#431407'),
+tambor:R(152,186,44,28,'#dc2626')+`<ellipse cx="174" cy="186" rx="22" ry="8" fill="#fef3c7"/>`+L('M154 192l10 20 10-20 10 20 10-20','#facc15',2)+L('M156 160l18 24M192 160l-18 24','#92400e',4),
+libro:R(150,204,46,12,'#2563eb')+R(154,192,40,12,'#16a34a')+R(150,180,42,12,'#dc2626'),
+unicornio:R(158,190,30,24,'#fff',10)+P('M172 162l4-24 6 25Z','#facc15')+C(176,178,17,'#fff')+L('M162 170q-10 10-4 26','#ec4899',7)+C(182,176,2.5,'#111'),
+aura:['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6'].map((c,i)=>L(`M${40+i*6} 62a${60-i*6} ${58-i*6} 0 0 1 ${120-i*12} 0`,c,6)).join(''),
+diamante:cinta('#cbd5e1')+P('M86 150h28l8 10-22 22-22-22Z','#67e8f9')+L('M78 160h44M92 160l8 20 8-20','#fff',2),
+varita:L('M160 214l22-52','#7c3aed',6)+estr(184,155,15,'#fde047'),
+fundador:C(100,156,17,'#1d4ed8')+estr(100,156,13,'#facc15')};
+for(const k in D)D[k]=G(D[k]);
+const cielo=(a,b)=>`<rect width="200" height="220" rx="22" fill="${a}"/><rect y="170" width="200" height="50" rx="22" fill="${b}"/>`;
+const fuego=(x,y,r,c,c2)=>[...Array(16)].map((_,i)=>{const q=i*Math.PI/8,l=i%2?r*.7:r,p=k=>(x+k*Math.cos(q)).toFixed(1)+' '+(y+k*Math.sin(q)).toFixed(1);return L('M'+p(l*.35)+'L'+p(l),c,2.5)+C(...p(l+4).split(' '),i%2?1.5:2.5,c2)}).join('')+C(x,y,3,'#fff');
+ART.fuegos=fuego(24,30,20,'#f472b6','#fbcfe8')+fuego(176,96,19,'#38bdf8','#bae6fd')+fuego(172,24,15,'#facc15','#f59e0b')+fuego(20,128,13,'#4ade80','#bbf7d0');
+D.dragon=cielo('#0f172a','#1e1b4b')+fuego(30,118,24,'#f472b6','#fbcfe8')+fuego(172,126,26,'#38bdf8','#e0f2fe')+fuego(24,170,17,'#facc15','#fff7ed')+fuego(180,80,15,'#c084fc','#f3e8ff')+P('M0 220V188h18v-14h16v22h20v-10h92v-20h18v14h16v-24h20v64Z','#334155')+G(P('M44 30Q40 0 76 6L66 14L80 16L68 30ZM112 30Q116 0 150 4L138 14L154 18L132 34Z','#86efac'))+L('M10 76Q2 24 40 28T100 24T170 44','#14532d',19)+L('M10 76Q2 24 40 28T100 24T170 44','#22c55e',14)+L('M10 76Q2 24 40 28T100 24T170 44','#facc15',3)+G(P('M160 30q22-8 34 14l-4 12-14-2-8 8q-18-6-8-32Z','#22c55e')+L('M168 30l-4-18M180 32l8-18','#facc15',4)+C(176,42,4,'#fff')+C(177,42,2,'#111'))+'<text x="100" y="214" text-anchor="middle" font-size="16" font-weight="800" fill="#fde047">2027</text>';
+D.cohete=cielo('#172554','#312e81')+[[20,30],[50,70],[30,120],[120,20],[186,130],[90,12],[15,180]].map(p=>estr(...p,6,'#fef9c3')).join('')+C(32,62,17,'#a78bfa')+L('M8 68q24 8 48-12','#f0abfc')+G(P('M158 92l-14 22 14-4ZM184 92l14 22-14-4Z','#dc2626')+P('M171 20q24 30 13 92h-26q-11-62 13-92Z','#f1f5f9')+C(171,60,9,'#38bdf8'))+P('M160 114h22l-11 36Z','#f97316')+P('M165 114h12l-6 20Z','#fde047');
+Object.assign(DIBUJO,D);
+Object.assign(ART,{lentes:G(lentes('#7c3aed','#38bdf8',18))+'<text x="100" y="60" text-anchor="middle" font-size="18" font-weight="800" fill="#db2777">2027</text>',
+casco:G(gorro('#2563eb','#1e40af')+P('M106 12L90 30h10l-6 16 20-22h-11Z','#fde047')),
+mex:G(`<ellipse cx="100" cy="42" rx="72" ry="12" fill="#eab308"/>`+P('M74 42Q84-6 100 2t26 40Z','#facc15')+R(77,30,46,9,'#16a34a')+L('M40 42q60 18 120 0','#dc2626',4)),
+bufanda:G(bufanda('#dc2626','#fecaca')),corona:G(corona)})}
+// Dragón y cohete ahora son fondos
+for(const x of LEG.concat(LAN))if(x[0]=='dragon'||x[0]=='cohete'){x[4]='fondo';x[2]=x[0]=='dragon'?'Fondo del dragón':'Fondo del cohete'}
 start();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
