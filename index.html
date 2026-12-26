@@ -205,7 +205,7 @@ function mark(name){S.w=S.w||{};const a=S.w[wk(0)]=S.w[wk(0)]||[];if(!a.includes
 const board=k=>Object.keys(users).map(u=>[u,((rd('if:'+u,{}).w||{})[wk(k)]||[]).length]).sort((a,b)=>b[1]-a[1]);
 const champs=()=>{const b=board(1);return b.filter(x=>x[1]>=META).map(x=>x[0])};
 const isChamp=()=>champs().some(u=>'if:'+u==KEY);
-function rank(){page('Competencia semanal');el('p',`Meta: ${META} lecciones distintas de lunes a domingo. Quien la cumpla gana el trofeo 🏆 durante la semana siguiente.`,'c');board(0).forEach(([u,n],i)=>el('p',`${i+1}. ${u}: ${n} ${n==1?'lección':'lecciones'}`,'c'));const c=champs();el('p',c.length?'🏆 Semana pasada: '+c.join(', '):'La semana pasada no hubo ganador.','m')}
+function rank(){if(S.token){page('Competencia semanal');const c=el('p','Cargando…','m');sync().then(d=>{if(d&&c.isConnected){c.remove();tabla(d)}}).catch(e=>{c.textContent=e.message});return}page('Competencia semanal');btn('👥 Competir con amigos',amigos,'p');el('p',`Meta: ${META} lecciones distintas de lunes a domingo. Quien la cumpla gana el trofeo 🏆 durante la semana siguiente.`,'c');board(0).forEach(([u,n],i)=>el('p',`${i+1}. ${u}: ${n} ${n==1?'lección':'lecciones'}`,'c'));const c=champs();el('p',c.length?'🏆 Semana pasada: '+c.join(', '):'La semana pasada no hubo ganador.','m')}
 const META=5;
 const hechas=()=>((S.w||{})[wk(0)]||[]).length;
 function guide(n){n=typeof n=='number'?n:0;const P=[
@@ -320,7 +320,7 @@ el('h2','Mi armario');if(!S.comprados.length)el('p','Todavía no tienes accesori
 function home(){page();app.className='h';
 btn('⚙️',ajustes,'aj').setAttribute('aria-label','Ajustes');const r=el('button','','mas',pet);r.innerHTML=rocky()+'<div>'+(isChamp()?'🏆 ':'')+S.pet+'</div>';
 el('h1','INGLÉS FÁCIL');el('p','Palabras y adjetivos, desde cero','m');
-btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');cobrar();if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');btn('🎁 Mis cofres ('+S.cofres+')',cofre);btn('🏆 Competencia semanal',rank);btn('🛍️ Tienda de '+S.pet,shop);btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');btn('🧩 Armar frases',frases);btn(`Aprender ${L.filter(l=>l.t=='p').reduce((n,l)=>n+l.w.length,0)} palabras`,()=>list('p'),'p');btn(`Aprender ${L.filter(l=>l.t=='a').reduce((n,l)=>n+l.w.length,0)} adjetivos`,()=>list('a'),'p');
+btn(`⭐ Nivel ${levelNow()} · ${100-(S.pts||0)%100} puntos para el siguiente nivel · Ver camino`,levelRoad,'c');el('p',`🎯 Meta semanal: ${Math.min(hechas(),META)} de ${META} lecciones`+(hechas()>=META?' ✅':''),'c');cobrar();if(S.regalo&&!S.regaloVisto&&S.cofres>0)btn('🎁 ¡Tu cofre de regalo! Toca para abrirlo',()=>{S.regaloVisto=1;save();cofre()},'cofre');btn('🎁 Mis cofres ('+S.cofres+')',cofre);btn('👥 Amigos',amigos);btn('🏆 Competencia semanal',rank);sync().catch(()=>{});btn('🛍️ Tienda de '+S.pet,shop);btn(levelNow()>=4?'🔓 Modo libre':'🔒 Modo libre · se desbloquea en nivel 4',freeLesson,'p');btn('🧩 Armar frases',frases);btn(`Aprender ${L.filter(l=>l.t=='p').reduce((n,l)=>n+l.w.length,0)} palabras`,()=>list('p'),'p');btn(`Aprender ${L.filter(l=>l.t=='a').reduce((n,l)=>n+l.w.length,0)} adjetivos`,()=>list('a'),'p');
 btn('🎉 Eventos',events,'ev');
 const m=el('div','','menu');m.hidden=true;
 [['📝 Mis evaluaciones',evals],['📈 Mi progreso',progress],['❓ Cómo funciona',guide],['🚪 Cerrar sesión',()=>{wr('if_ses',null);KEY='if';S={ok:{},nose:{},ev:[],pts:0};login()}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;m.append(b)});
@@ -384,30 +384,53 @@ if(talk)f.append(btn('🤐 No puedo hablar (10 min)',()=>{if(done)return;pausar(
 if(!libre('voz')||!libre('oido'))btn('🔔 Volver a activar '+[!libre('voz')&&'hablar',!libre('oido')&&'escuchar'].filter(Boolean).join(' y '),()=>{if(done)return;S.pausa={};save();next()},'ayuda');
 })();
 function fin(){const pc=Math.round(good/q.length*100),n=good>9?3:good>8?2:1;if(isEval){S.ev.push([new Date().toLocaleDateString('es-CL'),name,pc]);save()}
-let win='';if(dir=='les'&&good>=7){const before=PR.filter(has);S.done=S.done||{};if(li&&!S.done[name])S.treats=(S.treats||0)+1;S.done[name]=1;S.stars=S.stars||{};S.stars[name]=Math.max(S.stars[name]||0,n);mark(name);
+let win='';if(dir=='les'&&good>=7){const before=PR.filter(has);S.done=S.done||{};if(li&&!S.done[name])S.treats=(S.treats||0)+1;S.done[name]=1;S.stars=S.stars||{};S.stars[name]=Math.max(S.stars[name]||0,n);mark(name);sync().catch(()=>{});
 if(li&&li.topic&&PARTS.filter(x=>x.topic===li.topic).every(x=>(S.done||{})[x.nom])&&!((S.rewarded||{})[li.topic])){S.rewarded=S.rewarded||{};S.rewarded[li.topic]=1;if(S.cofres!==undefined)S.cofres++;S.treats=(S.treats||0)+1;win='¡Ganaste '+rewardName().icon+' '+rewardName().name+'!'}
 save();win=PR.filter(p=>has(p)&&!before.includes(p)).map(p=>p[1]).join(', ')}
 page('Resultado');el('div',dir=='les'&&good>=7?'⭐'.repeat(n):'💪','c preg');el('p',`${good} de ${q.length} correctas`,'c preg2');
 if(dir=='les'){el('p',good<7?'Necesitas 7 para superar la lección. ¡Tú puedes!':win?'🎁 ¡Nuevo premio desbloqueado!':'¡Lección superada!','c')}
 cobrar();if(S.cofres>0)btn('🎁 Abrir cofre',cofre,'p');btn('Intentar otra vez',()=>quiz(words,dir,name,isEval),'p');if(li&&li.t)btn('Seguir en el camino',()=>li.t=='free'?freeLesson():list(li.t))}}
 const clean=s=>norm(s).replace(/[^a-z ]/g,'');
-function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari.',T='🎤 Mantén presionado para hablar';let b,m,rec=null,t0=0;
-const hit=t=>target.some(g=>near(t,g)||clean(t).replace(/ /g,'')==clean(g).replace(/ /g,''));
-const empezar=()=>{if(isDone()||rec)return;if(!R){m.textContent=off;return}const r=new R();let oido='',bien=false,error='',reloj;r.lang=lang;r.maxAlternatives=5;r.interimResults=true;r.continuous=true;
-r.onresult=e=>{if(!m.isConnected)return;for(const res of Array.from(e.results))for(const a of Array.from(res)){const t=a.transcript.trim();if(!t)continue;oido=t;if(hit(t))bien=true}if(oido)m.textContent='👂 '+oido};
-r.onerror=e=>{error=/not-allowed|service|audio-capture/.test(e.error)?off:''};
-r.onend=()=>{if(r.ya)return;r.ya=1;clearTimeout(reloj);const corto=Date.now()-t0<500;rec=null;b.textContent=T;b.classList.remove('oyendo');if(!m.isConnected||isDone())return;if(bien){m.textContent='✅ Te escuché';ok(m)}else m.textContent=error||(oido?`Escuché “${oido}”. Mantén presionado, habla claro e inténtalo otra vez.`:corto?'Mantén presionado el botón mientras hablas y suéltalo al terminar.':'No te escuché. Mantén presionado y habla más fuerte.')};
-try{window.speechSynthesis&&speechSynthesis.cancel();t0=Date.now();r.start();rec=r;b.textContent='🔴 Grabando… suelta al terminar';b.classList.add('oyendo');m.textContent='';reloj=setTimeout(soltar,15000)}catch(e){m.textContent=off}};
-const soltar=()=>{const r=rec;if(r&&!r.fin){r.fin=1;try{r.stop()}catch(e){}}};
-b=btn(T,()=>{},'p mic');
-b.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}empezar()};
-b.onpointerup=b.onpointercancel=b.onlostpointercapture=soltar;b.oncontextmenu=e=>e.preventDefault();
-b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();empezar()}};b.onkeyup=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();soltar()}};b.onblur=soltar;
+function speak(target,ok,isDone,lang){const R=window.SpeechRecognition||window.webkitSpeechRecognition,off='El micrófono no está disponible aquí. Abre la app en Chrome o Safari.',T='🎤 Toca y habla';let b,m,lento,rec=null,fallos=0,logrado=false;
+const pintar=(txt,on)=>{b.textContent=txt;b.classList.toggle('oyendo',on)};
+const ERR={'not-allowed':'Falta el permiso del micrófono. Actívalo en los ajustes del navegador.','service-not-allowed':off,'audio-capture':'No encuentro el micrófono. Revisa que ninguna otra app lo esté usando.',network:'El reconocimiento de voz necesita internet. Revisa tu conexión.','language-not-supported':'Este teléfono no reconoce voz en inglés.'};
+const empezar=()=>{if(isDone()||logrado)return;if(!R){m.textContent=off;return}
+if(rec){try{rec.stop()}catch(e){}return}
+if(micActivo)try{micActivo.abort()}catch(e){}
+const r=new R();let oido='',error='',reloj,cerrado=false;r.lang=lang;r.maxAlternatives=10;r.interimResults=true;r.continuous=false;
+const cerrar=()=>{if(cerrado)return;cerrado=true;clearTimeout(reloj);if(rec===r)rec=null;if(micActivo===r)micActivo=null;pintar(T,false);if(!m.isConnected||isDone()||logrado||error==='aborted')return;
+if(ERR[error]){m.textContent=ERR[error];return}
+m.textContent=oido?`Escuché “${oido}”. Toca e inténtalo otra vez.`:'No te escuché. Toca, espera el “¡Habla ahora!” y di la palabra fuerte.';
+if(++fallos>=2&&!lento){lento=document.createElement('button');lento.textContent='🐢 Escucha lento y repite';lento.onclick=()=>{if(!rec)say(target[0],.55)};m.after(lento)}};
+const listo=()=>{if(!cerrado&&!logrado)pintar('🔴 ¡Habla ahora!',true)};
+r.onaudiostart=listo;
+r.onresult=e=>{if(!m.isConnected||logrado||isDone())return;const textos=[];
+for(const res of Array.from(e.results))for(const a of Array.from(res))textos.push(a.transcript.trim());
+const todo=Array.from(e.results).map(x=>x[0].transcript).join(' ').trim();textos.push(todo);
+if(todo){oido=todo;m.textContent='👂 '+todo}
+if(textos.some(t=>target.some(g=>near(t,g)))){logrado=true;cerrar();try{r.abort()}catch(x){}m.textContent='✅ Te escuché';ok(m)}};
+r.onerror=e=>{error=e.error};
+r.onend=cerrar;
+try{window.speechSynthesis&&speechSynthesis.cancel();r.start();rec=micActivo=r;pintar('⏳ Preparando micrófono…',false);m.textContent='';reloj=setTimeout(()=>{try{r.stop()}catch(e){}setTimeout(cerrar,1500)},9000)}catch(e){m.textContent='El micrófono está ocupado. Toca otra vez.'}};
+b=btn(T,empezar,'p mic');
 m=el('p','','m preg2')}
-const HOM=[['red','read'],['see','sea','c'],['two','too','to'],['son','sun'],['hear','here'],['right','write'],['for','four'],['know','no'],['there','their'],['i','eye'],['new','knew'],['which','witch']];
+let micActivo=null;
+// Palabras que suenan igual (o casi) y que el micrófono suele confundir
+const HOM=['red read','see sea si c','two too to 2 tu','son sun','hear here','right write rite','for four fore 4','know no','there their theyre','i eye aye','new knew nu','which witch','a eh ay hey','an and ann anne','or oar ore','of off','if iff','on own','is his','odd ad aud awed','our are hour','where wear ware','whose whos hues','wait weight','weak week','poor pour pore','plain plane','sweet suite','real reel','great grate','very vary','so sew sow','much match','make mike','still steel','thin then','dead dad ded','sad said sat','but butt','tall toll','low lo loh','high hi','wet whet','warm worm','calm com','flat flatt','blunt blond'].map(x=>x.split(' '));
 function dist(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!=b[j-1]));d=t}}return r[b.length]}
-function near(heard,goal){const t=clean(heard).trim(),g=clean(goal).trim();if(!t||!g)return false;
-return t==g||(' '+t+' ').includes(' '+g+' ')||HOM.some(x=>x.includes(t)&&x.includes(g))||(g.length>3&&dist(t,g)<=(g.length>7?2:1))}
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const habla=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(\d|10)\b/g,n=>NUM[n])
+.replace(/\b(what|that|it|there|where|who|how)'s\b/g,'$1 is').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bi'm\b/g,'i am')
+.replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to')
+.replace(/-/g,' ').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const igualPalabra=(a,b)=>a==b||HOM.some(x=>x.includes(a)&&x.includes(b));
+function near(heard,goal){const t=habla(heard),g=habla(goal);if(!t||!g)return false;
+const T=t.split(' '),G=g.split(' '),n=G.length,junto=g.replace(/ /g,''),margen=junto.length>7?2:junto.length>3?1:0;
+// busca la frase dentro de lo que se escuchó ("the word friend" también vale)
+for(let i=0;i<T.length;i++){
+if(i+n<=T.length&&G.every((p,j)=>igualPalabra(T[i+j],p)))return true;
+for(let k=Math.max(1,n-1);k<=n+1&&i+k<=T.length;k++){const x=T.slice(i,i+k).join('');if(x==junto||(margen&&x[0]==junto[0]&&dist(x,junto)<=margen))return true}}
+return false}
 const METAN=20;
 function hard(){page('No me las sé');S.aciertos=S.aciertos||{};const k=ALL.filter((w,i)=>S.nose[w[0]]&&ALL.findIndex(x=>x[0]==w[0])==i);if(!k.length){el('p','Aquí aparecerán las palabras que no sepas o falles al traducir.','c');return}
 el('p',`${k.length} palabras. Cada una sale de la lista al acertarla ${METAN} veces.`,'c');
@@ -423,5 +446,28 @@ function review(){page('Repaso');const k=ALL.filter(w=>S.ok[w[0]]);if(!k.length)
 function progress(){page('Mi progreso');el('p',S.pts+' puntos','c w');
 for(const[t,n]of[['p','Palabras'],['a','Adjetivos']]){const a=L.filter(l=>l.t==t).flatMap(l=>l.w),c=a.filter(w=>S.ok[w[0]]).length;el('p',`${n}: ${c} de ${a.length}`);const p=el('progress','');p.max=a.length;p.value=c;p.style.width='100%'}}
 let siesta;const despertar=()=>{document.body.classList.remove('dorm');clearTimeout(siesta);siesta=setTimeout(()=>document.body.classList.add('dorm'),30000)};['pointerdown','keydown','input','scroll'].forEach(e=>addEventListener(e,despertar,true));despertar();
+// PEGA AQUÍ los datos de tu proyecto de Supabase
+const SUPA_URL='https://xapicyjdrlbqlnemkvoi.supabase.co', SUPA_KEY='sb_publishable_TmxiXk9LXzff073bCgYzyA_RP_yieI6';
+async function rpc(f,d){if(!SUPA_URL||!SUPA_KEY)throw Error('Falta configurar Supabase para usar amigos.');
+let r;try{r=await fetch(SUPA_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(d)})}catch(e){throw Error('No hay conexión a internet.')}
+const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw Error(j&&j.message||'Algo falló. Intenta otra vez.');return j}
+async function sync(){if(!S.token)return null;const k=KEY,sem={};for(const i of [0,1])sem[wk(i)]=((S.w||{})[wk(i)]||[]).length;
+const d=await rpc('if_sync',{p_token:S.token,p_semanas:sem});if(k!==KEY)return null;
+if(d.premio){cobrar();S.cofres++;S.treats=(S.treats||0)+20;save();alert(`🏆 ¡Ganaste la semana entre tus amigos! Recibes 1 cofre y 20 ${rewardName().icon} para comprar.`)}
+return d}
+function amigos(){page('Amigos');const msg=el('p','','c');msg.hidden=true;const decir=t=>{if(!msg.isConnected)return;msg.hidden=false;msg.textContent=t};
+const campo=(ph,type)=>{const i=el('input','');i.placeholder=ph;i.autocapitalize='off';if(type)i.type=type;return i};
+if(!S.token){el('p','Crea tu usuario de amigos. El nombre es único: usa un apodo, no tu nombre completo.','m');
+const n=campo('Nombre de usuario'),c=campo('Clave (4 o más)','password');
+const ir=async crear=>{try{const u=n.value.trim().toLowerCase();S.token=await rpc('if_entrar',{p_nombre:u,p_clave:c.value,p_crear:crear});S.usuario=u;save();amigos()}catch(e){decir(e.message)}};
+btn('Crear usuario',()=>ir(true),'p');btn('Ya tengo usuario',()=>ir(false));return}
+el('p','Tu usuario: '+S.usuario,'c preg2');const n=campo('Usuario de tu amigo');
+btn('📨 Enviar solicitud',async()=>{try{await rpc('if_pedir',{p_token:S.token,p_amigo:n.value.trim().toLowerCase()});n.value='';decir('Solicitud enviada ✅')}catch(e){decir(e.message)}},'p');
+const caja=el('p','Cargando…','m');
+sync().then(d=>{if(!d||!caja.isConnected)return;caja.remove();
+d.solicitudes.forEach(u=>{el('p',u+' quiere ser tu amigo','c');for(const [t,si] of [['✅ Aceptar',true],['✖️ Rechazar',false]])btn(t,async()=>{try{await rpc('if_responder',{p_token:S.token,p_de:u,p_si:si});amigos()}catch(e){decir(e.message)}})});
+tabla(d)}).catch(e=>{if(caja.isConnected)caja.textContent=e.message})}
+function tabla(d){el('h2','Esta semana');d.ranking.forEach(([u,n],i)=>el('p',`${i+1}. ${u}${u==S.usuario?' (tú)':''}: ${n} ${n==1?'lección':'lecciones'}`,'c'));
+el('p','Quien termine la semana con más lecciones gana 1 cofre y 20 premios para comprar.','m')}
 start();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
