@@ -342,7 +342,7 @@ const worn=()=>pieza(false);
 const chile=()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const o={};f.formatToParts(new Date()).forEach(x=>o[x.type]=+x.value);return{dia:Math.floor(Date.UTC(o.year,o.month-1,o.day)/864e5),resta:86400-(o.hour*3600+o.minute*60+o.second)}};
 const LEG=[['buceo','🤿','Cíclope',0,'cara'],['dragon','🐉','Dragoncito',0,'lado'],['aura','🌈','Arcoíris mágico',0,'cab'],['diamante','💎','Collar de diamante',0,'cuello'],['varita','🪄','Varita mágica',0,'lado']];
 const RAR=[['Común','#64748b','📦'],['Raro','#2563eb','🎁'],['Épico','#9333ea','🔮'],['Legendario','#d97706','👑']];
-function cobrar(){if(S.usuario==='eder_'&&!(S.comprados||[]).includes('buceo')){S.comprados=(S.comprados||[]).concat('buceo');save()}if(S.cofres===undefined)S.cofres=Object.keys(S.rewarded||{}).length;const n=1+Math.floor(S.pts/100);if(S.nivelPagado===undefined)S.nivelPagado=n;
+function cobrar(){if(S.usuario==='eder_'&&!(S.comprados||[]).includes('buceo')){S.comprados=(S.comprados||[]).concat('buceo');save()}if(S.cofres===undefined)S.cofres=Object.keys(S.rewarded||{}).length;if(S.cofreDia!==chile().dia){S.cofreDia=chile().dia;S.cofres++;save()}const n=1+Math.floor(S.pts/100);if(S.nivelPagado===undefined)S.nivelPagado=n;
 while(S.nivelPagado<n){S.nivelPagado++;S.treats=(S.treats||0)+(S.nivelPagado%10==0?10:2);if(S.nivelPagado%10==0)S.cofres++;if(S.nivelPagado%20==0)S.comidas=(S.comidas||0)+1}save()}
 function premio(r){const dar=x=>{S.comprados=S.comprados||[];S.puesto=S.puesto||{};S.comprados.push(x[0]);S.puesto[x[4]]=x[0];return x[1]+' '+x[2]};
 const falta=l=>mix(l.filter(x=>!(S.comprados||[]).includes(x[0])))[0],premios=t=>{S.treats=(S.treats||0)+t;return t+' '+rewardName().name};
@@ -383,18 +383,21 @@ const dibujo=x=>x[5]?`<svg viewBox="${CAJA[x[4]]}">${x[5]}</svg>`:x[1];
 const calidad=c=>!c?['Exclusivo','q4']:c<=3?['Común','q1']:c<=6?['Raro','q2']:c<=9?['Épico','q3']:['Legendario','q4'];
 function probar(vis,x){const old=S.puesto;S.puesto={...old,[x[4]]:x[0]};vis.innerHTML=rocky();S.puesto=old}
 function tarjeta(x,pie,cont,f){const [q,cls]=calidad(x[3]);const b=el('button','','art '+cls+(S.puesto[x[4]]==x[0]?' puesto':''),f);b.innerHTML=`<em>${q}</em><span>${dibujo(x)}</span><strong>${x[2]}</strong><small>${pie}</small>`;cont.append(b)}
-function shop(tipo){tipo=TIPOS[tipo]?tipo:'cab';page('Tienda de '+(S.pet||'tu mascota'));const r=rewardName(),hoy=chile().dia;S.comprados=S.comprados||[];S.puesto=S.puesto||{};
+function shop(tipo){cobrar();tipo=TIPOS[tipo]?tipo:'cab';page('Tienda de '+(S.pet||'tu mascota'));const r=rewardName(),hoy=chile().dia;S.comprados=S.comprados||[];S.puesto=S.puesto||{};
 const esc=el('div','','probador'),vis=document.createElement('div'),info=document.createElement('p'),acc=document.createElement('button');vis.innerHTML=rocky();info.textContent='Toca un accesorio para probarlo';acc.className='p';acc.hidden=true;esc.append(vis,info,acc);
 el('p',`${r.icon} Tienes ${S.treats||0} ${r.name}`,'saldazo');
 const reloj=el('p','','m');const tic=()=>{const s=chile();if(s.dia!=hoy){shop(tipo);return false}reloj.textContent=`⏳ Cambia en ${Math.floor(s.resta/3600)} h ${Math.floor(s.resta/60)%60} min`;return true};tic();const t=setInterval(()=>{if(!reloj.isConnected||!tic())clearInterval(t)},30000);
 const delDia=k=>{const l=CAT.filter(x=>x[4]==k&&x[5]);return Array.from({length:Math.min(3,l.length)},(_,i)=>l[(hoy*3+i)%l.length])};
-const oferta=delDia(Object.keys(TIPOS)[hoy%4])[0],precio=x=>x[0]==oferta[0]?x[3]*2:x[3]*4;
+const oferta=delDia(Object.keys(TIPOS)[hoy%4])[0],precio=x=>{const c=x[3],p=!c?100:c<=3?10:c<=6?25:c<=9?40:100;return x[0]==oferta[0]?Math.ceil(p/2):p};
 const elegir=x=>{probar(vis,x);const mio=S.comprados.includes(x[0]),puesto=S.puesto[x[4]]==x[0],c=precio(x),falta=c-(S.treats||0);info.textContent=(x[5]?'':x[1]+' ')+x[2];acc.hidden=false;acc.disabled=!mio&&falta>0;acc.textContent=puesto?'Quitar':mio?'Ponérselo':falta>0?`Te faltan ${falta} ${r.icon}`:`Comprar por ${c} ${r.icon}`;
 acc.onclick=()=>{if(!mio){if(falta>0)return;S.treats-=c;S.comprados.push(x[0]);S.puesto[x[4]]=x[0]}else if(puesto)delete S.puesto[x[4]];else S.puesto[x[4]]=x[0];save();shop(tipo)}};
 const pie=x=>S.comprados.includes(x[0])?'✅ Ya es tuyo':`${r.icon} ${precio(x)}`;
 el('h2','🔥 Oferta del día: mitad de precio');tarjeta(oferta,pie(oferta),el('div','','vitrinas uno'),()=>elegir(oferta));
 const tabs=el('div','','pestanas');Object.entries(TIPOS).forEach(([k,n])=>tabs.append(btn(n,()=>shop(k),k==tipo?'p':'')));
 const g=el('div','','vitrinas');delDia(tipo).forEach(x=>tarjeta(x,pie(x),g,()=>elegir(x)));
+el('h2','👑 Legendarios');const gl=el('div','','vitrinas');LEG.forEach(x=>tarjeta(x,pie(x),gl,()=>{elegir(x);scrollTo(0,0)}));
+el('h2','🎁 Cofres');el('p','Recibes 1 gratis cada día.','m');if(S.cofreComprado!==hoy)btn(`Comprar 1 cofre por 20 ${r.icon}`,()=>{if((S.treats||0)<20){alert('Te faltan '+(20-(S.treats||0))+' '+r.icon);return}S.treats-=20;S.cofres++;S.cofreComprado=hoy;save();shop(tipo)},'p');
+btn(`Abrir cofres (${S.cofres||0})`,cofre);
 btn('🚪 Ir a mi armario',armario)}
 function home(){page();app.className='h';cobrar();
 const fila=(cls,els)=>{const d=el('div','',cls);els.forEach(x=>d.append(x));return d};
@@ -686,5 +689,7 @@ mex:G(`<ellipse cx="100" cy="42" rx="72" ry="12" fill="#eab308"/>`+P('M74 42Q84-
 bufanda:G(bufanda('#dc2626','#fecaca')),corona:G(corona)})}
 // Dragón y cohete ahora son fondos
 for(const x of LEG.concat(LAN))if(x[0]=='dragon'||x[0]=='cohete'){x[4]='fondo';x[2]=x[0]=='dragon'?'Fondo del dragón':'Fondo del cohete'}
+DIBUJO.traje='<g stroke="#0b1020" stroke-width="2" stroke-linejoin="round"><path d="M68 132Q100 122 132 132Q156 150 153 190L146 208Q123 216 100 208Q77 216 54 208L47 190Q44 150 68 132Z" fill="#1e293b"/><path d="M80 129L100 194L120 129Q100 138 80 129Z" fill="#fff"/><path d="M80 129L98 192L80 172L86 164L70 152ZM120 129L102 192L120 172L114 164L130 152Z" fill="#0f172a"/><path d="M64 150Q54 172 60 194M136 150Q146 172 140 194" fill="none" stroke="#475569"/><path d="M100 140L82 130Q78 140 82 150ZM100 140L118 130Q122 140 118 150Z" fill="#dc2626"/><rect x="95" y="134" width="10" height="12" rx="3" fill="#991b1b"/><path d="M118 172l6-9 4 6 5-7 3 10Z" fill="#dc2626"/></g><path d="M80 129L70 152L86 164L80 172L98 192M120 129L130 152L114 164L120 172L102 192" fill="none" stroke="#facc15" stroke-width="1.5"/><g fill="#facc15"><circle cx="100" cy="160" r="2.5"/><circle cx="100" cy="172" r="2.5"/><circle cx="100" cy="196" r="3.5"/><circle cx="58" cy="198" r="3"/><circle cx="142" cy="198" r="3"/></g>';
+for(const x of CAT.concat(LEG,LAN))if(DIBUJO[x[0]])x[5]=DIBUJO[x[0]];CAJA.fondo='0 0 200 220';
 start();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
